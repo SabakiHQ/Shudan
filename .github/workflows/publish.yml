@@ -2,8 +2,8 @@ name: Publish
 
 # Release flow: `npm version <patch|minor|major>` then `git push --follow-tags`.
 # Pushing the resulting `vX.Y.Z` tag triggers this workflow, which publishes that
-# version to npm using the NPM_TOKEN secret (a granular access token scoped to the
-# @sabaki packages with read-write + bypass-2fa) and cuts a matching GitHub Release.
+# version to npm via trusted publishing (OIDC, no token) and cuts a matching
+# GitHub Release.
 #
 # A prerelease tag (e.g. v1.7.2-rc.0) publishes under the `next` dist-tag instead
 # of `latest`, and its GitHub Release is marked as a prerelease.
@@ -15,14 +15,15 @@ on:
 
 permissions:
   contents: write # publish creates a GitHub Release
+  id-token: write # npm trusted publishing
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
@@ -48,8 +49,6 @@ jobs:
             *-*) npm publish --tag next ;;   # prerelease -> next
             *)   npm publish ;;              # stable -> latest
           esac
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: GitHub Release
         env:
