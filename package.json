@@ -27,7 +27,7 @@
   },
   "homepage": "https://github.com/SabakiHQ/Shudan",
   "peerDependencies": {
-    "preact": "^8.4.2 || 10.x"
+    "preact": "10.x || 11.x"
   },
   "dependencies": {
     "classnames": "^2.3.1"

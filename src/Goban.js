@@ -110,7 +110,7 @@ export default class Goban extends Component {
           display: "inline-grid",
           gridTemplateRows: showCoordinates ? "1em 1fr 1em" : "1fr",
           gridTemplateColumns: showCoordinates ? "1em 1fr 1em" : "1fr",
-          fontSize: vertexSize,
+          fontSize: `${vertexSize}px`,
           lineHeight: "1em",
           ...(this.props.style ?? {}),
         },
