@@ -58,6 +58,9 @@ export function seedRandom(seed = 1) {
 export const count = (container, selector) =>
   container.querySelectorAll(selector).length;
 
+export const vertex = (container, x, y) =>
+  container.querySelector(`.shudan-vertex[data-x="${x}"][data-y="${y}"]`);
+
 // Vertices carrying a class, matched with classList so odd tokens like
 // `shudan-sign_-1` need no selector escaping.
 export const countVertexClass = (container, cls) =>

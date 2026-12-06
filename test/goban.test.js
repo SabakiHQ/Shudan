@@ -1,5 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, fireEvent } from "@testing-library/preact";
+import { createElement as h } from "preact";
 
+import { Goban } from "../src/main.js";
 import {
   board,
   renderGoban,
@@ -8,6 +11,7 @@ import {
   countVertexClass,
   indicesFor,
   renderedAxis,
+  vertex,
 } from "./support.js";
 
 describe("Goban: geometry", () => {
@@ -109,6 +113,121 @@ describe("Goban: prop -> class wiring (representative)", () => {
     });
     expect(count(lines, ".shudan-line")).toBe(1);
     expect(count(lines, ".shudan-arrow")).toBe(1);
+  });
+});
+
+// Shudan#35: a label used to be repeated as a native tooltip on every
+// labelled vertex, even when it was fully visible ("5" over a "5"). Now the
+// label is a tooltip only when it isn't fully visible: on markers that don't
+// draw it, or when it's cut off, which is measured on hover. jsdom does no
+// layout (scroll and client sizes are all 0, so nothing overflows), so clip()
+// gives a label's marker the sizes a cut-off label has.
+describe("Goban: label tooltips (Shudan#35)", () => {
+  const markers = (entries) => {
+    const map = board(3, 3, null);
+    for (const [x, y, marker] of entries) map[y][x] = marker;
+    return map;
+  };
+
+  const clip = (container, x, y, clipped = true) => {
+    const marker = vertex(container, x, y).querySelector(".shudan-marker");
+    for (const [prop, value] of [
+      ["scrollWidth", 40],
+      ["clientWidth", 20],
+    ]) {
+      if (clipped) {
+        Object.defineProperty(marker, prop, { configurable: true, value });
+      } else {
+        delete marker[prop];
+      }
+    }
+  };
+
+  const hover = (container, x, y) => {
+    fireEvent.mouseEnter(vertex(container, x, y));
+    return vertex(container, x, y).getAttribute("title");
+  };
+
+  it("gives a label that fits no tooltip", () => {
+    const c = renderGoban({
+      signMap: board(3, 3),
+      markerMap: markers([[0, 0, { type: "label", label: "5" }]]),
+    });
+
+    expect(vertex(c, 0, 0).getAttribute("title")).toBeNull();
+    expect(hover(c, 0, 0)).toBeNull();
+  });
+
+  it("shows a cut-off label as a tooltip on hover", () => {
+    const c = renderGoban({
+      signMap: board(3, 3),
+      markerMap: markers([[1, 1, { type: "label", label: "Ko threat" }]]),
+    });
+
+    clip(c, 1, 1);
+    expect(hover(c, 1, 1)).toBe("Ko threat");
+  });
+
+  it("shows the label of a marker that doesn't draw it", () => {
+    const c = renderGoban({
+      signMap: board(3, 3),
+      markerMap: markers([[2, 0, { type: "circle", label: "note" }]]),
+    });
+
+    expect(hover(c, 2, 0)).toBe("note");
+  });
+
+  it("drops the tooltip once the label fits or is gone", () => {
+    const props = (marker) => ({
+      signMap: board(3, 3),
+      markerMap: markers([[1, 1, marker]]),
+    });
+    const { container: c, rerender } = render(
+      h(Goban, props({ type: "label", label: "Ko threat" })),
+    );
+
+    clip(c, 1, 1);
+    expect(hover(c, 1, 1)).toBe("Ko threat");
+
+    rerender(h(Goban, props({ type: "label", label: "5" })));
+    clip(c, 1, 1, false);
+    expect(hover(c, 1, 1)).toBeNull();
+
+    rerender(h(Goban, props({ type: "circle", label: "note" })));
+    expect(hover(c, 1, 1)).toBe("note");
+
+    rerender(h(Goban, props(null)));
+    expect(hover(c, 1, 1)).toBeNull();
+  });
+
+  it("uses an explicit tooltip as given, without measuring", () => {
+    const c = renderGoban({
+      signMap: board(3, 3),
+      markerMap: markers([
+        [0, 0, { type: "label", label: "5", tooltip: "fifth move" }],
+        [1, 0, { type: "circle", label: "note", tooltip: "" }],
+      ]),
+    });
+
+    expect(vertex(c, 0, 0).getAttribute("title")).toBe("fifth move");
+    expect(hover(c, 0, 0)).toBe("fifth move");
+    expect(hover(c, 1, 0)).toBe("");
+  });
+
+  it("still calls onVertexMouseEnter with the vertex", () => {
+    const onEnter = vi.fn();
+    const { container: c } = render(
+      h(Goban, {
+        signMap: board(3, 3),
+        markerMap: markers([[2, 1, { type: "label", label: "Ko threat" }]]),
+        onVertexMouseEnter: onEnter,
+      }),
+    );
+
+    clip(c, 2, 1);
+    expect(hover(c, 2, 1)).toBe("Ko threat");
+    expect(onEnter).toHaveBeenCalledOnce();
+    expect(onEnter.mock.calls[0][1]).toEqual([2, 1]);
   });
 });
 
