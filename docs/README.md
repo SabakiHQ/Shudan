@@ -282,8 +282,10 @@ All props are optional. The following props are supported:
   }
   ```
 
-  The string specified in `label` is shown as tooltip by default if `tooltip`
-  is not given. Shudan provides styles for the following types:
+  If `tooltip` is not given, the string specified in `label` is shown as tooltip
+  if it isn't fully visible on the board: for types other than `'label'` (which
+  don't draw it) and for labels too long to fit on the vertex. Shudan provides
+  styles for the following types:
 
   - `'circle'`
   - `'cross'`

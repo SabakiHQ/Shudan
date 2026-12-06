@@ -3,10 +3,7 @@ import { render, fireEvent } from "@testing-library/preact";
 import { createElement as h, Component } from "preact";
 
 import { Goban } from "../src/main.js";
-import { board } from "./support.js";
-
-const vertex = (container, x, y) =>
-  container.querySelector(`.shudan-vertex[data-x="${x}"][data-y="${y}"]`);
+import { board, vertex } from "./support.js";
 
 describe("Goban: interaction contract", () => {
   it("fires vertex mouse events with the vertex coordinates", () => {

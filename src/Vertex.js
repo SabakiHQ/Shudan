@@ -10,6 +10,19 @@ const absoluteStyle = (zIndex) => ({
   zIndex,
 });
 
+function updateLabelTooltip(vertex, marker) {
+  let element = vertex.querySelector(".shudan-marker");
+  let hidden =
+    marker?.label != null &&
+    (marker.type !== "label" ||
+      (element != null &&
+        (element.scrollWidth > element.clientWidth ||
+          element.scrollHeight > element.clientHeight)));
+
+  if (hidden) vertex.setAttribute("title", marker.label);
+  else vertex.removeAttribute("title");
+}
+
 export default function Vertex(props) {
   let {
     position,
@@ -44,9 +57,20 @@ export default function Vertex(props) {
       (evt) => {
         props[`on${eventName}`]?.(evt, position);
       },
-      [...position, props[`on${eventName}`]]
+      [...position, props[`on${eventName}`]],
     );
   }
+
+  let handleMouseEnter = eventHandlers.MouseEnter;
+
+  eventHandlers.MouseEnter = useCallback(
+    (evt) => {
+      if (marker?.tooltip == null)
+        updateLabelTooltip(evt.currentTarget, marker);
+      handleMouseEnter(evt);
+    },
+    [handleMouseEnter, marker?.type, marker?.label, marker?.tooltip],
+  );
 
   let markerMarkup = (zIndex) =>
     !!marker &&
@@ -65,7 +89,7 @@ export default function Vertex(props) {
         "data-x": position[0],
         "data-y": position[1],
 
-        title: marker?.tooltip ?? marker?.label,
+        title: marker?.tooltip ?? undefined,
         style: {
           position: "relative",
         },
@@ -99,12 +123,12 @@ export default function Vertex(props) {
             [`shudan-ghost_${ghostStone?.sign}`]: !!ghostStone,
             [`shudan-ghost_${ghostStone?.type}`]: !!ghostStone?.type,
             "shudan-ghost_faint": !!ghostStone?.faint,
-          }
+          },
         ),
       },
       ...vertexEvents.map((eventName) => ({
         [`on${eventName}`]: eventHandlers[eventName],
-      }))
+      })),
     ),
 
     !sign && markerMarkup(0),
@@ -129,14 +153,14 @@ export default function Vertex(props) {
               "shudan-inner",
               "shudan-stone-image",
               `shudan-random_${random}`,
-              `shudan-sign_${sign}`
+              `shudan-sign_${sign}`,
             ),
             style: absoluteStyle(),
           },
-          sign
+          sign,
         ),
 
-      !!sign && markerMarkup()
+      !!sign && markerMarkup(),
     ),
 
     (!!paint || !!paintLeft || !!paintRight || !!paintTop || !!paintBottom) &&
@@ -149,9 +173,9 @@ export default function Vertex(props) {
             (!!paint
               ? [paint]
               : [paintLeft, paintRight, paintTop, paintBottom].map(
-                  (x) => x !== 0 && !isNaN(x)
+                  (x) => x !== 0 && !isNaN(x),
                 )
-            ).map((x) => Math.abs(x ?? 0) * 0.5)
+            ).map((x) => Math.abs(x ?? 0) * 0.5),
           ),
           "--shudan-paint-box-shadow": [
             signEquals(paintLeft, paintTop, paintTopLeft)
@@ -174,7 +198,7 @@ export default function Vertex(props) {
                   sign > 0
                     ? "--shudan-black-background-color"
                     : "--shudan-white-background-color"
-                })`
+                })`,
             )
             .join(","),
         },
@@ -200,7 +224,7 @@ export default function Vertex(props) {
           className: "shudan-heatlabel",
           style: absoluteStyle(6),
         },
-        heat.text && heat.text.toString()
-      )
+        heat.text && heat.text.toString(),
+      ),
   );
 }
