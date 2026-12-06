@@ -1,9 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render } from "@testing-library/preact";
+import { createElement as h, createRef } from "preact";
+import { act } from "preact/test-utils";
 
-import { board, renderBounded, count, setElementSize } from "./support.js";
+import { BoundedGoban } from "../src/main.js";
+import { board, renderBounded, count, setBoardModel } from "./support.js";
 
-const fontSize = (container) =>
-  container.querySelector(".shudan-goban").style.fontSize;
+const goban = (container) => container.querySelector(".shudan-goban");
+const fontSize = (container) => goban(container).style.fontSize;
+const visibility = (container) => goban(container).style.visibility;
 
 describe("BoundedGoban: renders the underlying board", () => {
   it("passes board dimensions through to the Goban", () => {
@@ -13,50 +18,181 @@ describe("BoundedGoban: renders the underlying board", () => {
       maxHeight: 100,
     });
 
-    const goban = c.querySelector(".shudan-goban");
-    expect(goban.getAttribute("data-shudan-board-width")).toBe("5");
-    expect(goban.getAttribute("data-shudan-board-height")).toBe("5");
+    expect(goban(c).getAttribute("data-shudan-board-width")).toBe("5");
+    expect(goban(c).getAttribute("data-shudan-board-height")).toBe("5");
     expect(count(c, ".shudan-vertex")).toBe(25);
   });
 });
 
-// The sizing formula (max(floor(vertexSize * min(maxW/ow, maxH/oh)), 1)) is pure
-// logic; only the measurement (ow/oh) needs the DOM, and jsdom can't lay out --
-// so support.js supplies it. That covers the math. What it does NOT cover is
-// real layout fidelity (does the board actually fit its container); that needs
-// a browser -- Vitest browser mode, or Sabaki's Electron e2e, which exercises it.
-describe("BoundedGoban: sizing math (measurement supplied)", () => {
-  it("scales the vertex size to the tighter of maxWidth / maxHeight", () => {
-    setElementSize(20); // the board measures 20px at the initial vertexSize of 1
-    // scale = min(200/20, 100/20) = min(10, 5) = 5 -> floor(1 * 5) = 5
+// support.js models the board as `fixed + units * vertexSize` pixels each way
+// (jsdom can't lay out). BoundedGoban should end on the largest vertex size
+// whose board fits maxWidth x maxHeight: floor((max - fixed) / units).
+describe("BoundedGoban: sizing (modelled layout)", () => {
+  it("fits the largest vertex size within the tighter of maxWidth / maxHeight", () => {
     const c = renderBounded({
       signMap: board(9, 9),
       maxWidth: 200,
       maxHeight: 100,
     });
-    expect(fontSize(c)).toBe("5px");
+
+    expect(fontSize(c)).toBe("10px");
+    expect(visibility(c)).toBe("visible");
+  });
+
+  it("accounts for parts that don't scale, like a px border", () => {
+    // Measuring once at vertex size 1 and scaling (the old formula) gives
+    // floor(990 / 30) = 33 here, a third of what fits.
+    setBoardModel({ fixed: 20 });
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 990,
+      maxHeight: 990,
+    });
+
+    expect(fontSize(c)).toBe("97px");
   });
 
   it("never shrinks below a vertex size of 1", () => {
-    setElementSize(1000);
-    // scale = 10/1000 = 0.01 -> floor(1 * 0.01) = 0 -> clamped up to 1
     const c = renderBounded({
       signMap: board(9, 9),
-      maxWidth: 10,
-      maxHeight: 10,
+      maxWidth: 5,
+      maxHeight: 5,
     });
+
     expect(fontSize(c)).toBe("1px");
+    expect(visibility(c)).toBe("visible");
   });
 
   it("honors maxVertexSize as an upper bound", () => {
-    setElementSize(20);
-    // computed size would be 10, but maxVertexSize caps the rendered size at 3
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 1000,
+      maxHeight: 1000,
+      maxVertexSize: 3,
+    });
+
+    expect(fontSize(c)).toBe("3px");
+  });
+
+  it("follows the bounds as they grow and shrink, also below maxVertexSize", () => {
+    const props = (max) => ({
+      signMap: board(9, 9),
+      maxWidth: max,
+      maxHeight: max,
+      maxVertexSize: 40,
+    });
+    const { container: c, rerender } = render(h(BoundedGoban, props(200)));
+    expect(fontSize(c)).toBe("20px");
+
+    rerender(h(BoundedGoban, props(900)));
+    expect(fontSize(c)).toBe("40px");
+
+    // Used to stay at 40px: the scale was applied to the uncapped size.
+    rerender(h(BoundedGoban, props(300)));
+    expect(fontSize(c)).toBe("30px");
+
+    rerender(h(BoundedGoban, props(55)));
+    expect(fontSize(c)).toBe("5px");
+  });
+
+  it("calls onResized once the size has settled, and only when it changed", () => {
+    const onResized = vi.fn();
+    const props = (max) => ({
+      signMap: board(9, 9),
+      maxWidth: max,
+      maxHeight: max,
+      onResized,
+    });
+    const { rerender } = render(h(BoundedGoban, props(200)));
+    expect(onResized).toHaveBeenCalledOnce();
+
+    rerender(h(BoundedGoban, props(205)));
+    expect(onResized).toHaveBeenCalledOnce();
+
+    rerender(h(BoundedGoban, props(300)));
+    expect(onResized).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("BoundedGoban: mounting while hidden", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("stays hidden until it can measure, then fits (ResizeObserver)", async () => {
+    let notify;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback) {
+          notify = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+
+    // Inside `display: none` the board measures 0x0; this used to make the
+    // vertex size Infinity, stuck for good.
+    setBoardModel({ hidden: true });
     const c = renderBounded({
       signMap: board(9, 9),
       maxWidth: 200,
       maxHeight: 200,
-      maxVertexSize: 3,
     });
-    expect(fontSize(c)).toBe("3px");
+    expect(visibility(c)).toBe("hidden");
+
+    setBoardModel({ hidden: false });
+    await act(() => notify());
+    expect(fontSize(c)).toBe("20px");
+    expect(visibility(c)).toBe("visible");
+  });
+
+  it("measures on the next update without ResizeObserver", () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    setBoardModel({ hidden: true });
+    const props = { signMap: board(9, 9), maxWidth: 200, maxHeight: 200 };
+    const { container: c, rerender } = render(h(BoundedGoban, props));
+    expect(visibility(c)).toBe("hidden");
+
+    setBoardModel({ hidden: false });
+    rerender(h(BoundedGoban, { ...props }));
+    expect(fontSize(c)).toBe("20px");
+    expect(visibility(c)).toBe("visible");
+  });
+});
+
+describe("BoundedGoban: props", () => {
+  it("renders without a signMap", () => {
+    expect(() =>
+      renderBounded({ maxWidth: 200, maxHeight: 200 }),
+    ).not.toThrow();
+  });
+
+  it("passes the board element to an object ref in innerProps", () => {
+    const ref = createRef();
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 200,
+      maxHeight: 200,
+      innerProps: { ref },
+    });
+
+    expect(ref.current).toBe(goban(c));
+  });
+
+  it("doesn't call a function ref again on every render", () => {
+    const ref = vi.fn();
+    const props = (busy) => ({
+      signMap: board(9, 9),
+      maxWidth: 200,
+      maxHeight: 200,
+      busy,
+      innerProps: { ref },
+    });
+    const { rerender } = render(h(BoundedGoban, props(false)));
+    const calls = ref.mock.calls.length;
+
+    rerender(h(BoundedGoban, props(true)));
+    expect(ref.mock.calls.length).toBe(calls);
+    expect(ref.mock.calls.at(-1)[0]).toBeInstanceOf(HTMLElement);
   });
 });
