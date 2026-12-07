@@ -119,6 +119,10 @@ export default class Goban extends Component {
       }
     }
 
+    // Grid lines snap to whole pixels (see Grid.js); this is how far they sit
+    // from the vertex centers, for translucent things drawn over them.
+    let gridOffset = Math.floor(vertexSize / 2 - 0.5) + 0.5 - vertexSize / 2;
+
     return h(
       "div",
       {
@@ -142,6 +146,7 @@ export default class Goban extends Component {
           gridTemplateColumns: showCoordinates ? "1em 1fr 1em" : "1fr",
           fontSize: `${vertexSize}px`,
           lineHeight: "1em",
+          "--shudan-grid-offset": `${gridOffset}px`,
           ...(this.props.style ?? {}),
         },
       },
