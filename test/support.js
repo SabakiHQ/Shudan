@@ -8,21 +8,32 @@ import { Goban, BoundedGoban } from "../src/main.js";
 // (`environment: "jsdom"`); unmount between tests.
 afterEach(cleanup);
 
-// jsdom does no layout, so offsetWidth/offsetHeight are 0. We supply the
-// measurement ourselves -- the one thing jsdom can't do -- so BoundedGoban's
-// sizing formula runs on a known input. setElementSize controls it per test;
-// afterEach resets it. (This tests the math, not real layout fidelity, which
-// still needs a browser.)
-let elementSize = 100;
-export const setElementSize = (n) => (elementSize = n);
-afterEach(() => (elementSize = 100));
+// jsdom does no layout, so every element measures 0x0. We model the board the
+// way it really grows -- `fixed + units * vertexSize` pixels each way, read off
+// its font size (the vertex size) -- so BoundedGoban's sizing runs against a
+// known layout. `fixed` stands for parts that don't scale, like a theme's px
+// border; `hidden` for a board inside `display: none`. setBoardModel changes it
+// per test; afterEach resets it. (This tests the logic, not real layout
+// fidelity, which still needs a browser.)
+const defaultModel = { units: 10, fixed: 0, hidden: false };
+let model = defaultModel;
+export const setBoardModel = (changes) => (model = { ...model, ...changes });
+afterEach(() => (model = defaultModel));
 
-for (const prop of ["offsetWidth", "offsetHeight"]) {
-  Object.defineProperty(HTMLElement.prototype, prop, {
-    configurable: true,
-    get: () => elementSize,
-  });
-}
+HTMLElement.prototype.getBoundingClientRect = function () {
+  const vertexSize = parseFloat(this.style.fontSize) || 0;
+  const size = model.hidden ? 0 : model.fixed + model.units * vertexSize;
+  return {
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: size,
+    bottom: size,
+    width: size,
+    height: size,
+  };
+};
 
 export const renderGoban = (props) => render(h(Goban, props)).container;
 export const renderBounded = (props) =>

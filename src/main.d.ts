@@ -1,4 +1,4 @@
-export { default as Goban } from "./Goban";
-export { default as BoundedGoban } from "./BoundedGoban";
-export * from "./Goban";
-export * from "./BoundedGoban";
+export { default as Goban } from "./Goban.js";
+export { default as BoundedGoban } from "./BoundedGoban.js";
+export * from "./Goban.js";
+export * from "./BoundedGoban.js";

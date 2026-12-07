@@ -1,5 +1,5 @@
 import { createElement as h } from "preact";
-import { useCallback } from "preact/hooks";
+import { useCallback, useLayoutEffect, useRef } from "preact/hooks";
 import classnames from "classnames";
 
 import { avg, vertexEvents, signEquals } from "./helper.js";
@@ -10,16 +10,22 @@ const absoluteStyle = (zIndex) => ({
   zIndex,
 });
 
-function updateLabelTooltip(vertex, marker) {
-  let element = vertex.querySelector(".shudan-marker");
-  let hidden =
-    marker?.label != null &&
-    (marker.type !== "label" ||
-      (element != null &&
-        (element.scrollWidth > element.clientWidth ||
-          element.scrollHeight > element.clientHeight)));
+const isClipped = (element) =>
+  element != null &&
+  (element.scrollWidth > element.clientWidth ||
+    element.scrollHeight > element.clientHeight);
 
-  if (hidden) vertex.setAttribute("title", marker.label);
+function updateTooltip(vertex, marker, hovered) {
+  let { type, label, tooltip } = marker ?? {};
+  let title =
+    tooltip ??
+    (label != null &&
+    (type !== "label" ||
+      (hovered && isClipped(vertex.querySelector(".shudan-marker"))))
+      ? String(label)
+      : null);
+
+  if (title) vertex.setAttribute("title", title);
   else vertex.removeAttribute("title");
 }
 
@@ -61,16 +67,23 @@ export default function Vertex(props) {
     );
   }
 
+  let vertexRef = useRef();
   let handleMouseEnter = eventHandlers.MouseEnter;
 
   eventHandlers.MouseEnter = useCallback(
     (evt) => {
-      if (marker?.tooltip == null)
-        updateLabelTooltip(evt.currentTarget, marker);
+      updateTooltip(evt.currentTarget, marker, true);
       handleMouseEnter(evt);
     },
     [handleMouseEnter, marker?.type, marker?.label, marker?.tooltip],
   );
+
+  useLayoutEffect(() => {
+    let vertex = vertexRef.current;
+    updateTooltip(vertex, marker, vertex.matches(":hover"));
+  }, [marker?.type, marker?.label, marker?.tooltip]);
+
+  let label = marker?.label == null ? "" : String(marker.label);
 
   let markerMarkup = (zIndex) =>
     !!marker &&
@@ -86,10 +99,10 @@ export default function Vertex(props) {
     "div",
     Object.assign(
       {
+        ref: vertexRef,
         "data-x": position[0],
         "data-y": position[1],
 
-        title: marker?.tooltip ?? undefined,
         style: {
           position: "relative",
         },
@@ -118,7 +131,7 @@ export default function Vertex(props) {
             [`shudan-marker_${marker?.type}`]: !!marker?.type,
             "shudan-smalllabel":
               marker?.type === "label" &&
-              (marker.label?.includes("\n") || marker.label.length >= 3),
+              (label.includes("\n") || label.length >= 3),
 
             [`shudan-ghost_${ghostStone?.sign}`]: !!ghostStone,
             [`shudan-ghost_${ghostStone?.type}`]: !!ghostStone?.type,

@@ -1,5 +1,5 @@
 import type { ComponentClass } from "preact";
-import type { GobanProps } from "./Goban";
+import type { GobanProps } from "./Goban.js";
 
 export type BoundedGobanProps = Omit<GobanProps, "vertexSize"> & {
   maxWidth: number;

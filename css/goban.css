@@ -12,6 +12,7 @@
     --shudan-white-foreground-color: #222;
 
     position: relative;
+    isolation: isolate;
     border: var(--shudan-board-border-width) solid var(--shudan-board-border-color);
     color: var(--shudan-board-foreground-color);
   }

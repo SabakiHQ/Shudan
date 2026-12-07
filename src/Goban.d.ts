@@ -57,7 +57,7 @@ export interface GobanProps {
 
   signMap?: Map<0 | 1 | -1>;
   markerMap?: Map<Marker | null>;
-  paintMap?: Map<0 | 1 | -1>;
+  paintMap?: Map<number>;
   ghostStoneMap?: Map<GhostStone | null>;
   heatMap?: Map<HeatVertex | null>;
 
