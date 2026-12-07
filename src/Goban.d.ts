@@ -13,8 +13,9 @@ export interface Marker {
     | "point"
     | "loader"
     | "label"
+    | (string & {})
     | null;
-  label?: string | null;
+  label?: string | number | null;
   tooltip?: string | null;
 }
 
@@ -25,19 +26,19 @@ export interface PreviewStone {
 
 export interface GhostStone {
   sign: 0 | -1 | 1;
-  type?: "good" | "interesting" | "doubtful" | "bad" | null;
+  type?: "good" | "interesting" | "doubtful" | "bad" | (string & {}) | null;
   faint?: boolean | null;
 }
 
 export interface HeatVertex {
   strength: number;
-  text?: string | null;
+  text?: string | number | null;
 }
 
 export interface LineMarker {
   v1: Vertex;
   v2: Vertex;
-  type?: "line" | "arrow";
+  type?: "line" | "arrow" | (string & {});
 }
 
 export interface GobanProps {
@@ -58,6 +59,7 @@ export interface GobanProps {
 
   fuzzyStonePlacement?: boolean;
   animateStonePlacement?: boolean;
+  animationDuration?: number;
   stoneVariationCounts?: Partial<Record<1 | -1, number>>;
 
   signMap?: Map<0 | 1 | -1>;

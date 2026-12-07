@@ -1,5 +1,3 @@
 node_modules/
 demo/bundle.js
 demo/*.LICENSE.txt
-demo-react/bundle.js
-demo-react/*.LICENSE.txt
