@@ -8,12 +8,15 @@ jobs:
     strategy:
       matrix:
         node-version: [22, 24]
+        preact: [10, 11]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
+      - name: Use Preact ${{ matrix.preact }}
+        run: npm install --no-save preact@${{ matrix.preact }}
       - name: Run tests
         run: npm test
       # The demo build doubles as a bundle smoke check: the demo entry imports
