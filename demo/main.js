@@ -211,6 +211,7 @@ class App extends Component {
       showMarkerMap: false,
       showGhostStones: false,
       showPreviewStone: false,
+      shift: false,
       hover: null,
       showLines: false,
       showSelection: false,
@@ -218,6 +219,15 @@ class App extends Component {
     };
 
     this.CheckBox = createTwoWayCheckBox(this);
+  }
+
+  componentDidMount() {
+    // Holding Shift previews white; Shift-click plays it.
+    let updateShift = (evt) => this.setState({ shift: evt.shiftKey });
+
+    window.addEventListener("keydown", updateShift);
+    window.addEventListener("keyup", updateShift);
+    window.addEventListener("blur", () => this.setState({ shift: false }));
   }
 
   render() {
@@ -234,6 +244,7 @@ class App extends Component {
       showMarkerMap,
       showGhostStones,
       showPreviewStone,
+      shift,
       hover,
       showLines,
       showSelection,
@@ -386,7 +397,7 @@ class App extends Component {
           ghostStoneMap: showGhostStones && ghostStoneMap,
           previewStone:
             showPreviewStone && hover != null
-              ? { vertex: hover, sign: 1 }
+              ? { vertex: hover, sign: shift ? -1 : 1 }
               : null,
 
           lines: showLines
@@ -425,8 +436,13 @@ class App extends Component {
           onVertexMouseEnter: (evt, vertex) => this.setState({ hover: vertex }),
           onVertexMouseLeave: () => this.setState({ hover: null }),
 
+          onVertexMouseDown: (evt) => {
+            // Keep Shift-click from selecting text
+            if (evt.shiftKey) evt.preventDefault();
+          },
+
           onVertexMouseUp: (evt, [x, y]) => {
-            let sign = evt.button === 0 ? 1 : -1;
+            let sign = evt.button === 0 && !evt.shiftKey ? 1 : -1;
             let newBoard = this.state.board.makeMove(sign, [x, y]);
 
             this.setState({ board: newBoard });
