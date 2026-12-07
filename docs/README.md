@@ -161,6 +161,9 @@ Also override Shudan's default CSS custom properties to adjust the colors:
 
   --shudan-white-background-color: #fff;
   --shudan-white-foreground-color: #222;
+
+  --shudan-preview-stone-scale: 0.9;
+  --shudan-preview-stone-opacity: 0.5;
 }
 ```
 
@@ -365,6 +368,34 @@ memoized components in your own app won't re-render for an edit in place.
   ```
 
   Shudan provides default styles for `'line'` and `'arrow'` types.
+
+- `previewStone` `<Object | null>` - Default: `null`
+
+  A stone previewing a move, of the following form:
+
+  ```js
+  {
+    vertex: <Vertex>,
+    sign: <integer> // 1 (black) or -1 (white)
+  }
+  ```
+
+  It's drawn as a smaller, translucent version of the stone that would be
+  placed, so it follows your stone images. It only shows on an empty vertex in
+  the visible range, and doesn't take pointer events, so clicks reach the vertex
+  below. A hover preview, for example:
+
+  ```js
+  <Goban
+    previewStone={hover && { vertex: hover, sign: player }}
+    onVertexMouseEnter={(evt, vertex) => setHover(vertex)}
+    onVertexMouseLeave={() => setHover(null)}
+  />
+  ```
+
+  Adjust its look with the CSS variables `--shudan-preview-stone-scale` (default
+  `.9`) and `--shudan-preview-stone-opacity` (default `.5`) on `.shudan-goban`,
+  or style `.shudan-preview .shudan-stone-image`.
 
 #### Event Props
 

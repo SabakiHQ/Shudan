@@ -210,12 +210,24 @@ class App extends Component {
       showHeatMap: false,
       showMarkerMap: false,
       showGhostStones: false,
+      showPreviewStone: false,
+      shift: false,
+      hover: null,
       showLines: false,
       showSelection: false,
       isBusy: false,
     };
 
     this.CheckBox = createTwoWayCheckBox(this);
+  }
+
+  componentDidMount() {
+    // Holding Shift previews white; Shift-click plays it.
+    let updateShift = (evt) => this.setState({ shift: evt.shiftKey });
+
+    window.addEventListener("keydown", updateShift);
+    window.addEventListener("keyup", updateShift);
+    window.addEventListener("blur", () => this.setState({ shift: false }));
   }
 
   render() {
@@ -231,6 +243,9 @@ class App extends Component {
       showHeatMap,
       showMarkerMap,
       showGhostStones,
+      showPreviewStone,
+      shift,
+      hover,
       showLines,
       showSelection,
     } = this.state;
@@ -345,6 +360,10 @@ class App extends Component {
           stateKey: "showGhostStones",
           text: "Show ghost stones",
         }),
+        h(this.CheckBox, {
+          stateKey: "showPreviewStone",
+          text: "Preview stone on hover",
+        }),
         h(this.CheckBox, { stateKey: "showPaintMap", text: "Show paint map" }),
         h(this.CheckBox, { stateKey: "showHeatMap", text: "Show heat map" }),
         h(this.CheckBox, { stateKey: "showLines", text: "Show lines" }),
@@ -376,6 +395,10 @@ class App extends Component {
           heatMap: showHeatMap && heatMap,
           markerMap: showMarkerMap && markerMap,
           ghostStoneMap: showGhostStones && ghostStoneMap,
+          previewStone:
+            showPreviewStone && hover != null
+              ? { vertex: hover, sign: shift ? -1 : 1 }
+              : null,
 
           lines: showLines
             ? [
@@ -410,8 +433,16 @@ class App extends Component {
               ]
             : [],
 
+          onVertexMouseEnter: (evt, vertex) => this.setState({ hover: vertex }),
+          onVertexMouseLeave: () => this.setState({ hover: null }),
+
+          onVertexMouseDown: (evt) => {
+            // Keep Shift-click from selecting text
+            if (evt.shiftKey) evt.preventDefault();
+          },
+
           onVertexMouseUp: (evt, [x, y]) => {
-            let sign = evt.button === 0 ? 1 : -1;
+            let sign = evt.button === 0 && !evt.shiftKey ? 1 : -1;
             let newBoard = this.state.board.makeMove(sign, [x, y]);
 
             this.setState({ board: newBoard });

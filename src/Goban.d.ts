@@ -18,6 +18,11 @@ export interface Marker {
   tooltip?: string | null;
 }
 
+export interface PreviewStone {
+  vertex: Vertex;
+  sign: 1 | -1;
+}
+
 export interface GhostStone {
   sign: 0 | -1 | 1;
   type?: "good" | "interesting" | "doubtful" | "bad" | null;
@@ -59,6 +64,7 @@ export interface GobanProps {
   markerMap?: Map<Marker | null>;
   paintMap?: Map<number>;
   ghostStoneMap?: Map<GhostStone | null>;
+  previewStone?: PreviewStone | null;
   heatMap?: Map<HeatVertex | null>;
 
   selectedVertices?: Vertex[];

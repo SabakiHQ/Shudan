@@ -482,3 +482,87 @@ describe("Goban: map entries edited in place", () => {
     );
   });
 });
+
+describe("Goban: preview stone", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const preview = (container) => container.querySelector(".shudan-preview");
+  const variation = (el) =>
+    [...el.classList].find((name) => name.startsWith("shudan-random_"));
+
+  it("draws the stone a move there would place, without taking pointer events", () => {
+    const signMap = board(5, 5);
+    const { container: c, rerender } = render(
+      h(Goban, { signMap, previewStone: { vertex: [3, 1], sign: 1 } }),
+    );
+    const image = preview(c).querySelector(".shudan-stone-image");
+
+    expect(preview(c).style.left).toBe("3em");
+    expect(preview(c).style.top).toBe("1em");
+    expect(preview(c).style.pointerEvents).toBe("none");
+    expect(image.classList.contains("shudan-sign_1")).toBe(true);
+
+    // Playing the move gives the stone the same image variation.
+    const played = signMap.map((row) => row.slice());
+    played[1][3] = 1;
+    rerender(h(Goban, { signMap: played }));
+
+    expect(preview(c)).toBeNull();
+    expect(
+      vertex(c, 3, 1)
+        .querySelector(".shudan-stone-image")
+        .classList.contains(variation(image)),
+    ).toBe(true);
+  });
+
+  it("is placed relative to a partial board's range", () => {
+    const c = renderGoban({
+      signMap: board(5, 5),
+      rangeX: [2, 4],
+      rangeY: [1, 3],
+      previewStone: { vertex: [3, 2], sign: -1 },
+    });
+
+    expect(preview(c).style.left).toBe("1em");
+    expect(preview(c).style.top).toBe("1em");
+  });
+
+  it("shows nothing on an occupied or hidden vertex, or without a stone color", () => {
+    const signMap = board(5, 5);
+    signMap[1][1] = -1;
+
+    for (const previewStone of [
+      { vertex: [1, 1], sign: 1 },
+      { vertex: [7, 0], sign: 1 },
+      { vertex: [2, 2], sign: 0 },
+      null,
+    ]) {
+      expect(preview(renderGoban({ signMap, previewStone }))).toBeNull();
+    }
+
+    expect(
+      preview(
+        renderGoban({
+          signMap,
+          rangeX: [2, 4],
+          previewStone: { vertex: [0, 3], sign: 1 },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("moves without re-rendering any vertex", () => {
+    const props = (vertex) => ({
+      signMap: board(5, 5),
+      previewStone: { vertex, sign: 1 },
+    });
+    const { container: c, rerender } = render(h(Goban, props([0, 0])));
+    const renders = vi.spyOn(Vertex.prototype, "render");
+
+    rerender(h(Goban, props([4, 2])));
+
+    expect(renders).not.toHaveBeenCalled();
+    expect(preview(c).style.left).toBe("4em");
+    expect(preview(c).style.top).toBe("2em");
+  });
+});

@@ -14,6 +14,7 @@ A highly customizable, low-level Preact Goban component.
 - Fuzzy stone placement
 - Stone placing animation
 - Board and stone markers
+- Move preview stone
 - Lines and arrows
 - Heat and paint map
 - Busy state
