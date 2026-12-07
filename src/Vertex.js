@@ -28,7 +28,8 @@ function updateTooltip(vertex, marker, hovered) {
   else vertex.removeAttribute("title");
 }
 
-// Consumers rebuild these objects on every render, so compare their contents.
+// Consumers may rebuild these objects on every render or edit them in place,
+// so compare their contents with a copy of what was last rendered.
 const renderedFields = {
   position: [0, 1],
   marker: ["type", "label", "tooltip"],
@@ -38,6 +39,21 @@ const renderedFields = {
 
 const sameFields = (a, b, fields) =>
   a === b || (a != null && b != null && fields.every((f) => a[f] === b[f]));
+
+const pick = (entry, fields) => {
+  if (entry == null || typeof entry !== "object") return entry;
+
+  let copy = {};
+  for (let f of fields) copy[f] = entry[f];
+  return copy;
+};
+
+const snapshot = (props) => ({
+  ...props,
+  marker: pick(props.marker, renderedFields.marker),
+  ghostStone: pick(props.ghostStone, renderedFields.ghostStone),
+  heat: pick(props.heat, renderedFields.heat),
+});
 
 function sameProps(prev, next) {
   for (let key in next) {
@@ -77,19 +93,15 @@ export default class Vertex extends Component {
   }
 
   shouldComponentUpdate(nextProps) {
-    return !sameProps(this.props, nextProps);
+    return !sameProps(this.rendered, nextProps);
   }
 
   componentDidMount() {
     if (this.props.marker != null) this.syncTooltip();
   }
 
-  componentDidUpdate(prevProps) {
-    if (
-      !sameFields(prevProps.marker, this.props.marker, renderedFields.marker)
-    ) {
-      this.syncTooltip();
-    }
+  componentDidUpdate() {
+    if (this.markerChanged) this.syncTooltip();
   }
 
   syncTooltip() {
@@ -125,6 +137,12 @@ export default class Vertex extends Component {
       selectedTop,
       selectedBottom,
     } = this.props;
+
+    let rendered = snapshot(this.props);
+    this.markerChanged =
+      this.rendered != null &&
+      !sameFields(this.rendered.marker, rendered.marker, renderedFields.marker);
+    this.rendered = rendered;
 
     let label = marker?.label == null ? "" : String(marker.label);
 
