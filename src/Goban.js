@@ -23,6 +23,15 @@ export default class Goban extends Component {
     super(props);
 
     this.state = {};
+
+    // Stable per event, so vertices don't re-render when a consumer passes
+    // new handler functions.
+    this.vertexHandlers = {};
+
+    for (let e of vertexEvents) {
+      this.vertexHandlers[`on${e}`] = (evt, vertex) =>
+        this.props[`onVertex${e}`]?.(evt, vertex);
+    }
   }
 
   componentDidUpdate() {
@@ -85,9 +94,20 @@ export default class Goban extends Component {
       return Math.floor(seed * count);
     };
 
-    let animatedVertices = [].concat(
-      ...this.state.animatedVertices.map(neighborhood)
+    let toSet = (vertices) => new Set(vertices.map(([x, y]) => `${x},${y}`));
+    let selectedSet = toSet(selectedVertices);
+    let dimmedSet = toSet(dimmedVertices);
+    let animatedSet = toSet(
+      [].concat(...this.state.animatedVertices.map(neighborhood))
     );
+
+    let vertexHandlers = {};
+
+    for (let e of vertexEvents) {
+      if (this.props[`onVertex${e}`] != null) {
+        vertexHandlers[`on${e}`] = this.vertexHandlers[`on${e}`];
+      }
+    }
 
     return h(
       "div",
@@ -167,62 +187,43 @@ export default class Goban extends Component {
 
           ys.map((y) =>
             xs.map((x) => {
-              let equalsVertex = (v) => vertexEquals(v, [x, y]);
-              let selected = selectedVertices.some(equalsVertex);
+              let selected = selectedSet.has(`${x},${y}`);
               let sign = signMap?.[y]?.[x];
               let ghostStone = ghostStoneMap?.[y]?.[x];
               let variationSign = sign || ghostStone?.sign;
 
-              return h(
-                Vertex,
-                Object.assign(
-                  {
-                    key: [x, y].join("-"),
-                    position: [x, y],
+              return h(Vertex, {
+                key: [x, y].join("-"),
+                position: [x, y],
 
-                    shift: fuzzyStonePlacement ? shiftMap?.[y]?.[x] : 0,
-                    random: getStoneVariation(
-                      variationSign,
-                      randomMap?.[y]?.[x]
-                    ),
-                    sign,
+                shift: fuzzyStonePlacement ? shiftMap?.[y]?.[x] : 0,
+                random: getStoneVariation(variationSign, randomMap?.[y]?.[x]),
+                sign,
 
-                    heat: heatMap?.[y]?.[x],
-                    marker: markerMap?.[y]?.[x],
-                    ghostStone,
-                    dimmed: dimmedVertices.some(equalsVertex),
-                    animate: animatedVertices.some(equalsVertex),
+                heat: heatMap?.[y]?.[x],
+                marker: markerMap?.[y]?.[x],
+                ghostStone,
+                dimmed: dimmedSet.has(`${x},${y}`),
+                animate: animatedSet.has(`${x},${y}`),
 
-                    paint: paintMap?.[y]?.[x],
-                    paintLeft: paintMap?.[y]?.[x - 1],
-                    paintRight: paintMap?.[y]?.[x + 1],
-                    paintTop: paintMap?.[y - 1]?.[x],
-                    paintBottom: paintMap?.[y + 1]?.[x],
-                    paintTopLeft: paintMap?.[y - 1]?.[x - 1],
-                    paintTopRight: paintMap?.[y - 1]?.[x + 1],
-                    paintBottomLeft: paintMap?.[y + 1]?.[x - 1],
-                    paintBottomRight: paintMap?.[y + 1]?.[x + 1],
+                paint: paintMap?.[y]?.[x],
+                paintLeft: paintMap?.[y]?.[x - 1],
+                paintRight: paintMap?.[y]?.[x + 1],
+                paintTop: paintMap?.[y - 1]?.[x],
+                paintBottom: paintMap?.[y + 1]?.[x],
+                paintTopLeft: paintMap?.[y - 1]?.[x - 1],
+                paintTopRight: paintMap?.[y - 1]?.[x + 1],
+                paintBottomLeft: paintMap?.[y + 1]?.[x - 1],
+                paintBottomRight: paintMap?.[y + 1]?.[x + 1],
 
-                    selected,
-                    selectedLeft:
-                      selected &&
-                      selectedVertices.some((v) => vertexEquals(v, [x - 1, y])),
-                    selectedRight:
-                      selected &&
-                      selectedVertices.some((v) => vertexEquals(v, [x + 1, y])),
-                    selectedTop:
-                      selected &&
-                      selectedVertices.some((v) => vertexEquals(v, [x, y - 1])),
-                    selectedBottom:
-                      selected &&
-                      selectedVertices.some((v) => vertexEquals(v, [x, y + 1])),
-                  },
+                selected,
+                selectedLeft: selected && selectedSet.has(`${x - 1},${y}`),
+                selectedRight: selected && selectedSet.has(`${x + 1},${y}`),
+                selectedTop: selected && selectedSet.has(`${x},${y - 1}`),
+                selectedBottom: selected && selectedSet.has(`${x},${y + 1}`),
 
-                  ...vertexEvents.map((e) => ({
-                    [`on${e}`]: this.props[`onVertex${e}`],
-                  }))
-                )
-              );
+                ...vertexHandlers,
+              });
             })
           )
         ),

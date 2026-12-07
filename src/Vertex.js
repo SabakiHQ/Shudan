@@ -1,5 +1,4 @@
-import { createElement as h } from "preact";
-import { useCallback, useLayoutEffect, useRef } from "preact/hooks";
+import { createElement as h, Component } from "preact";
 import classnames from "classnames";
 
 import { avg, vertexEvents, signEquals } from "./helper.js";
@@ -29,77 +28,137 @@ function updateTooltip(vertex, marker, hovered) {
   else vertex.removeAttribute("title");
 }
 
-export default function Vertex(props) {
-  let {
-    position,
-    shift,
-    random,
-    sign,
-    heat,
-    paint,
-    paintLeft,
-    paintRight,
-    paintTop,
-    paintBottom,
-    paintTopLeft,
-    paintTopRight,
-    paintBottomLeft,
-    paintBottomRight,
-    dimmed,
-    marker,
-    ghostStone,
-    animate,
-    selected,
-    selectedLeft,
-    selectedRight,
-    selectedTop,
-    selectedBottom,
-  } = props;
+// Consumers rebuild these objects on every render, so compare their contents.
+const renderedFields = {
+  position: [0, 1],
+  marker: ["type", "label", "tooltip"],
+  ghostStone: ["sign", "type", "faint"],
+  heat: ["strength", "text"],
+};
 
-  let eventHandlers = {};
+const sameFields = (a, b, fields) =>
+  a === b || (a != null && b != null && fields.every((f) => a[f] === b[f]));
 
-  for (let eventName of vertexEvents) {
-    eventHandlers[eventName] = useCallback(
-      (evt) => {
-        props[`on${eventName}`]?.(evt, position);
-      },
-      [...position, props[`on${eventName}`]],
-    );
+function sameProps(prev, next) {
+  for (let key in next) {
+    let fields = renderedFields[key];
+    if (!(key in prev)) return false;
+    if (
+      fields
+        ? !sameFields(prev[key], next[key], fields)
+        : prev[key] !== next[key]
+    )
+      return false;
   }
 
-  let vertexRef = useRef();
-  let handleMouseEnter = eventHandlers.MouseEnter;
+  for (let key in prev) {
+    if (!(key in next)) return false;
+  }
 
-  eventHandlers.MouseEnter = useCallback(
-    (evt) => {
-      updateTooltip(evt.currentTarget, marker, true);
-      handleMouseEnter(evt);
-    },
-    [handleMouseEnter, marker?.type, marker?.label, marker?.tooltip],
-  );
+  return true;
+}
 
-  useLayoutEffect(() => {
-    let vertex = vertexRef.current;
-    updateTooltip(vertex, marker, vertex.matches(":hover"));
-  }, [marker?.type, marker?.label, marker?.tooltip]);
+export default class Vertex extends Component {
+  constructor(props) {
+    super(props);
 
-  let label = marker?.label == null ? "" : String(marker.label);
+    this.handleRef = (el) => (this.element = el);
+    this.eventHandlers = {};
 
-  let markerMarkup = (zIndex) =>
-    !!marker &&
-    h(Marker, {
-      key: "marker",
+    for (let eventName of vertexEvents) {
+      this.eventHandlers[eventName] = (evt) => {
+        if (eventName === "MouseEnter") {
+          updateTooltip(evt.currentTarget, this.props.marker, true);
+        }
+
+        this.props[`on${eventName}`]?.(evt, this.props.position);
+      };
+    }
+  }
+
+  shouldComponentUpdate(nextProps) {
+    return !sameProps(this.props, nextProps);
+  }
+
+  componentDidMount() {
+    if (this.props.marker != null) this.syncTooltip();
+  }
+
+  componentDidUpdate(prevProps) {
+    if (
+      !sameFields(prevProps.marker, this.props.marker, renderedFields.marker)
+    ) {
+      this.syncTooltip();
+    }
+  }
+
+  syncTooltip() {
+    let { marker } = this.props;
+    let hovered = marker?.type === "label" && this.element.matches(":hover");
+
+    updateTooltip(this.element, marker, hovered);
+  }
+
+  render() {
+    let {
+      position,
+      shift,
+      random,
       sign,
-      type: marker.type,
-      label: marker.label,
-      zIndex,
-    });
+      heat,
+      paint,
+      paintLeft,
+      paintRight,
+      paintTop,
+      paintBottom,
+      paintTopLeft,
+      paintTopRight,
+      paintBottomLeft,
+      paintBottomRight,
+      dimmed,
+      marker,
+      ghostStone,
+      animate,
+      selected,
+      selectedLeft,
+      selectedRight,
+      selectedTop,
+      selectedBottom,
+    } = this.props;
 
-  return h(
-    "div",
-    Object.assign(
+    let label = marker?.label == null ? "" : String(marker.label);
+
+    // Listen only for the events someone handles, plus mouseenter while a
+    // label might need measuring for its tooltip.
+    let measuresLabel =
+      marker?.type === "label" &&
+      marker.tooltip == null &&
+      marker.label != null;
+    let eventProps = {};
+
+    for (let eventName of vertexEvents) {
+      if (
+        this.props[`on${eventName}`] != null ||
+        (eventName === "MouseEnter" && measuresLabel)
+      ) {
+        eventProps[`on${eventName}`] = this.eventHandlers[eventName];
+      }
+    }
+
+    let markerMarkup = (zIndex) =>
+      !!marker &&
+      h(Marker, {
+        key: "marker",
+        sign,
+        type: marker.type,
+        label: marker.label,
+        zIndex,
+      });
+
+    return h(
+      "div",
       {
-        ref: vertexRef,
+        ref: this.handleRef,
         "data-x": position[0],
         "data-y": position[1],
 
@@ -138,106 +197,104 @@ export default function Vertex(props) {
             "shudan-ghost_faint": !!ghostStone?.faint,
           },
         ),
+        ...eventProps,
       },
-      ...vertexEvents.map((eventName) => ({
-        [`on${eventName}`]: eventHandlers[eventName],
-      })),
-    ),
 
-    !sign && markerMarkup(0),
-    !sign &&
-      !!ghostStone &&
+      !sign && markerMarkup(0),
+      !sign &&
+        !!ghostStone &&
+        h("div", {
+          key: "ghost",
+          className: "shudan-ghost",
+          style: absoluteStyle(1),
+        }),
+
+      h(
+        "div",
+        { key: "stone", className: "shudan-stone", style: absoluteStyle(2) },
+
+        !!sign &&
+          h(
+            "div",
+            {
+              key: "inner",
+              className: classnames(
+                "shudan-inner",
+                "shudan-stone-image",
+                `shudan-random_${random}`,
+                `shudan-sign_${sign}`,
+              ),
+              style: absoluteStyle(),
+            },
+            sign,
+          ),
+
+        !!sign && markerMarkup(),
+      ),
+
+      (!!paint || !!paintLeft || !!paintRight || !!paintTop || !!paintBottom) &&
+        h("div", {
+          key: "paint",
+          className: "shudan-paint",
+          style: {
+            ...absoluteStyle(3),
+            "--shudan-paint-opacity": avg(
+              (!!paint
+                ? [paint]
+                : [paintLeft, paintRight, paintTop, paintBottom].map(
+                    (x) => x !== 0 && !isNaN(x),
+                  )
+              ).map((x) => Math.abs(x ?? 0) * 0.5),
+            ),
+            "--shudan-paint-box-shadow": [
+              signEquals(paintLeft, paintTop, paintTopLeft)
+                ? [Math.sign(paintTop), "-.5em -.5em"]
+                : null,
+              signEquals(paintRight, paintTop, paintTopRight)
+                ? [Math.sign(paintTop), ".5em -.5em"]
+                : null,
+              signEquals(paintLeft, paintBottom, paintBottomLeft)
+                ? [Math.sign(paintBottom), "-.5em .5em"]
+                : null,
+              signEquals(paintRight, paintBottom, paintBottomRight)
+                ? [Math.sign(paintBottom), ".5em .5em"]
+                : null,
+            ]
+              .filter((x) => !!x && x[0] !== 0)
+              .map(
+                ([sign, translation]) =>
+                  `${translation} 0 0 var(${
+                    sign > 0
+                      ? "--shudan-black-background-color"
+                      : "--shudan-white-background-color"
+                  })`,
+              )
+              .join(","),
+          },
+        }),
+
+      !!selected &&
+        h("div", {
+          key: "selection",
+          className: "shudan-selection",
+          style: absoluteStyle(4),
+        }),
+
       h("div", {
-        key: "ghost",
-        className: "shudan-ghost",
-        style: absoluteStyle(1),
+        key: "heat",
+        className: "shudan-heat",
+        style: absoluteStyle(5),
       }),
-
-    h(
-      "div",
-      { key: "stone", className: "shudan-stone", style: absoluteStyle(2) },
-
-      !!sign &&
+      heat?.text != null &&
         h(
           "div",
           {
-            key: "inner",
-            className: classnames(
-              "shudan-inner",
-              "shudan-stone-image",
-              `shudan-random_${random}`,
-              `shudan-sign_${sign}`,
-            ),
-            style: absoluteStyle(),
+            key: "heatlabel",
+            className: "shudan-heatlabel",
+            style: absoluteStyle(6),
           },
-          sign,
+          heat.text && heat.text.toString(),
         ),
-
-      !!sign && markerMarkup(),
-    ),
-
-    (!!paint || !!paintLeft || !!paintRight || !!paintTop || !!paintBottom) &&
-      h("div", {
-        key: "paint",
-        className: "shudan-paint",
-        style: {
-          ...absoluteStyle(3),
-          "--shudan-paint-opacity": avg(
-            (!!paint
-              ? [paint]
-              : [paintLeft, paintRight, paintTop, paintBottom].map(
-                  (x) => x !== 0 && !isNaN(x),
-                )
-            ).map((x) => Math.abs(x ?? 0) * 0.5),
-          ),
-          "--shudan-paint-box-shadow": [
-            signEquals(paintLeft, paintTop, paintTopLeft)
-              ? [Math.sign(paintTop), "-.5em -.5em"]
-              : null,
-            signEquals(paintRight, paintTop, paintTopRight)
-              ? [Math.sign(paintTop), ".5em -.5em"]
-              : null,
-            signEquals(paintLeft, paintBottom, paintBottomLeft)
-              ? [Math.sign(paintBottom), "-.5em .5em"]
-              : null,
-            signEquals(paintRight, paintBottom, paintBottomRight)
-              ? [Math.sign(paintBottom), ".5em .5em"]
-              : null,
-          ]
-            .filter((x) => !!x && x[0] !== 0)
-            .map(
-              ([sign, translation]) =>
-                `${translation} 0 0 var(${
-                  sign > 0
-                    ? "--shudan-black-background-color"
-                    : "--shudan-white-background-color"
-                })`,
-            )
-            .join(","),
-        },
-      }),
-
-    !!selected &&
-      h("div", {
-        key: "selection",
-        className: "shudan-selection",
-        style: absoluteStyle(4),
-      }),
-
-    h("div", {
-      key: "heat",
-      className: "shudan-heat",
-      style: absoluteStyle(5),
-    }),
-    heat?.text != null &&
-      h(
-        "div",
-        {
-          key: "heatlabel",
-          className: "shudan-heatlabel",
-          style: absoluteStyle(6),
-        },
-        heat.text && heat.text.toString(),
-      ),
-  );
+    );
+  }
 }
