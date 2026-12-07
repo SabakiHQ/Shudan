@@ -3,6 +3,7 @@ import { render, fireEvent } from "@testing-library/preact";
 import { createElement as h } from "preact";
 
 import { Goban } from "../src/main.js";
+import Vertex from "../src/Vertex.js";
 import {
   board,
   renderGoban,
@@ -343,5 +344,141 @@ describe("Goban: fuzzy placement (seeded)", () => {
       "shudan-shift_",
     );
     expect(off.length, "no fuzzy -> no shift classes").toBe(0);
+  });
+});
+
+describe("Goban: rendering work", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const labelMap = (label) =>
+    board(5, 5, null).map((row, y) =>
+      row.map((_, x) => (x === 2 && y === 2 ? { type: "label", label } : null)),
+    );
+
+  it("re-renders only the vertices whose rendered props changed", () => {
+    const heat = () =>
+      board(5, 5, null).map((row) =>
+        row.map(() => ({ strength: 3, text: "a" })),
+      );
+    const props = (label, extra) => ({
+      signMap: board(5, 5),
+      markerMap: labelMap(label),
+      heatMap: heat(),
+      ...extra,
+    });
+    const { rerender } = render(h(Goban, props("A")));
+    const renders = vi.spyOn(Vertex.prototype, "render");
+
+    // New but equal objects everywhere, as an app rebuilding its maps would.
+    rerender(h(Goban, props("A", { busy: true })));
+    expect(renders).not.toHaveBeenCalled();
+
+    rerender(h(Goban, props("B", { busy: true })));
+    expect(renders).toHaveBeenCalledOnce();
+  });
+
+  it("listens only for the events the app handles", () => {
+    const listen = vi.spyOn(EventTarget.prototype, "addEventListener");
+    render(
+      h(Goban, {
+        signMap: board(5, 5),
+        markerMap: labelMap("A"),
+        onVertexMouseUp: () => {},
+      }),
+    );
+    const added = (type) =>
+      listen.mock.calls.filter(([t]) => t === type).length;
+
+    expect(added("mouseup")).toBe(25);
+    expect(added("mousemove")).toBe(0);
+    expect(added("pointermove")).toBe(0);
+    // Only the label, whose tooltip may need measuring.
+    expect(added("mouseenter")).toBe(1);
+  });
+
+  it("calls the latest handler without re-rendering vertices", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { container: c, rerender } = render(
+      h(Goban, { signMap: board(5, 5), onVertexClick: first }),
+    );
+    const renders = vi.spyOn(Vertex.prototype, "render");
+
+    rerender(h(Goban, { signMap: board(5, 5), onVertexClick: second }));
+    fireEvent.click(vertex(c, 3, 1));
+
+    expect(renders).not.toHaveBeenCalled();
+    expect(first).not.toHaveBeenCalled();
+    expect(second.mock.calls[0][1]).toEqual([3, 1]);
+  });
+});
+
+// Vertices skip re-rendering when their entries are unchanged. Entries edited
+// in place have to count as changed too, as they did when every vertex
+// re-rendered: an app may mutate an entry and re-render with the same maps.
+describe("Goban: map entries edited in place", () => {
+  it("redraws a marker whose label, type or tooltip changed", () => {
+    const markerMap = board(3, 3, null);
+    markerMap[1][1] = { type: "label", label: "A" };
+    const props = { signMap: board(3, 3), markerMap };
+    const { container: c, rerender } = render(h(Goban, props));
+
+    markerMap[1][1].label = "B";
+    rerender(h(Goban, props));
+    expect(vertex(c, 1, 1).querySelector(".shudan-marker").textContent).toBe(
+      "B",
+    );
+
+    markerMap[1][1].type = "circle";
+    rerender(h(Goban, props));
+    expect(vertex(c, 1, 1).classList.contains("shudan-marker_circle")).toBe(
+      true,
+    );
+    expect(vertex(c, 1, 1).getAttribute("title")).toBe("B");
+
+    markerMap[1][1].tooltip = "tip";
+    rerender(h(Goban, props));
+    expect(vertex(c, 1, 1).getAttribute("title")).toBe("tip");
+  });
+
+  it("redraws heat and ghost stones edited in place", () => {
+    const heatMap = board(3, 3, null);
+    const ghostStoneMap = board(3, 3, null);
+    heatMap[0][0] = { strength: 1, text: "x" };
+    ghostStoneMap[2][2] = { sign: 1 };
+    const props = { signMap: board(3, 3), heatMap, ghostStoneMap };
+    const { container: c, rerender } = render(h(Goban, props));
+
+    heatMap[0][0].strength = 7;
+    heatMap[0][0].text = "y";
+    ghostStoneMap[2][2].sign = -1;
+    ghostStoneMap[2][2].faint = true;
+    rerender(h(Goban, props));
+
+    expect(vertex(c, 0, 0).classList.contains("shudan-heat_7")).toBe(true);
+    expect(vertex(c, 0, 0).querySelector(".shudan-heatlabel").textContent).toBe(
+      "y",
+    );
+    expect(vertex(c, 2, 2).classList.contains("shudan-ghost_-1")).toBe(true);
+    expect(vertex(c, 2, 2).classList.contains("shudan-ghost_faint")).toBe(true);
+  });
+
+  it("redraws numeric cells edited and entries replaced in place", () => {
+    const signMap = board(3, 3);
+    const paintMap = board(3, 3);
+    const markerMap = board(3, 3, null);
+    const props = { signMap, paintMap, markerMap };
+    const { container: c, rerender } = render(h(Goban, props));
+
+    signMap[1][1] = 1;
+    paintMap[0][0] = 1;
+    markerMap[2][2] = { type: "circle" };
+    rerender(h(Goban, props));
+
+    expect(vertex(c, 1, 1).classList.contains("shudan-sign_1")).toBe(true);
+    expect(vertex(c, 0, 0).classList.contains("shudan-paint_1")).toBe(true);
+    expect(vertex(c, 2, 2).classList.contains("shudan-marker_circle")).toBe(
+      true,
+    );
   });
 });

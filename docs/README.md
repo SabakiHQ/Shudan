@@ -264,6 +264,11 @@ All props are optional. The following props are supported:
 
 #### Map Props
 
+Shudan redraws a vertex when its entry's values change, whether the entry was
+replaced or edited in place. Replacing entries, and passing new maps, is still
+the better habit: `animateStonePlacement` only reacts to a new `signMap`, and
+memoized components in your own app won't re-render for an edit in place.
+
 - `signMap` `<Map<integer>>`
 
   A [`map`](#board-representation) consisting of `-1` (white stone), `0` (empty
