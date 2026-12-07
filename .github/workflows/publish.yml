@@ -38,8 +38,10 @@ jobs:
 
       - run: npm ci
 
-      # No test suite; build the demo bundle as a smoke check that the source
-      # compiles and bundles cleanly before publishing.
+      - name: Run tests
+        run: npm test
+
+      # The demo bundle doubles as a check that the source bundles cleanly.
       - name: Build demo
         run: npm run build-demo
 
