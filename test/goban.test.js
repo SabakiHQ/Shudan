@@ -566,3 +566,18 @@ describe("Goban: preview stone", () => {
     expect(preview(c).style.top).toBe("2em");
   });
 });
+
+// Grid lines are 1px wide and snap to whole pixels, so at even vertex sizes
+// they sit half a pixel off the vertex centers. Translucent things drawn over
+// them (ghost stones) use this offset to sit exactly on the lines.
+describe("Goban: grid offset", () => {
+  const offset = (vertexSize) =>
+    renderGoban({ signMap: board(3, 3), vertexSize })
+      .querySelector(".shudan-goban")
+      .style.getPropertyValue("--shudan-grid-offset");
+
+  it("matches where the grid lines are drawn", () => {
+    expect(offset(24)).toBe("-0.5px");
+    expect(offset(25)).toBe("0px");
+  });
+});
