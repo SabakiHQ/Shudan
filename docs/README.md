@@ -92,6 +92,8 @@ stone, `1` a black stone, and `0` represents an empty vertex
 ]
 ```
 
+<!-- board: sign-map -->
+
 ### Vertex Representation
 
 Board positions are represented by a **vertex**, i.e. an array of the form
@@ -180,6 +182,8 @@ Also override Shudan's default CSS custom properties to adjust the colors:
 }
 ```
 
+<!-- board: theme -->
+
 Shudan adds random classes `.shudan-random_{n}` to `.shudan-stone-image`. By
 default, `n = 0,...,4`. Pass `stoneVariationCounts` to configure independent
 counts for black and white stones, for example `{1: 12, [-1]: 7}`. Invalid or
@@ -263,6 +267,8 @@ All props are optional. The following props are supported:
 
   Only vertices with `y` value inside this range are displayed.
 
+  <!-- board: partial -->
+
 #### Coordinates Props
 
 - `showCoordinates` `<boolean>` - Default: `false`
@@ -289,6 +295,8 @@ All props are optional. The following props are supported:
   adjusting nearby stones if necessary. Only works if `fuzzyStonePlacement` is
   set to `true`. Only triggers animation if `signMap` prop updates with a new
   object.
+
+  <!-- board: fuzzy -->
 
 - `animationDuration` `<number>` - Default: `200`
 
@@ -340,12 +348,16 @@ memoized components in your own app won't re-render for an edit in place.
   - `'loader'`
   - `'label'`
 
+  <!-- board: markers -->
+
 - `paintMap` `<Map<number>>`
 
   A [`map`](#board-representation) consisting of numbers between `-1` and `1`
   inclusive that will paint the corresponding vertices accordingly. `1` will
   paint the vertex black, `0` will not paint the vertex, while `-1` will paint
   the vertex white. Values in between paint more faintly.
+
+  <!-- board: paint-map -->
 
 - `ghostStoneMap` `<Map<null | Object>>`
 
@@ -368,6 +380,8 @@ memoized components in your own app won't re-render for an edit in place.
   - `'doubtful'`
   - `'bad'`
 
+  <!-- board: ghost-stones -->
+
 - `heatMap` `<Map<null | Object>>`
 
   A [`map`](#board-representation) consisting of objects of the following form:
@@ -380,6 +394,8 @@ memoized components in your own app won't re-render for an edit in place.
   ```
 
   Shudan provides styles for `strength` between `0` and `9`.
+
+  <!-- board: heat-map -->
 
 #### Vertex Specific Props
 
@@ -406,6 +422,8 @@ memoized components in your own app won't re-render for an edit in place.
 
   Shudan provides default styles for `'line'` and `'arrow'` types.
 
+  <!-- board: lines -->
+
 - `previewStone` `<Object | null>` - Default: `null`
 
   A stone previewing a move, of the following form:
@@ -429,6 +447,8 @@ memoized components in your own app won't re-render for an edit in place.
     onVertexMouseLeave={() => setHover(null)}
   />
   ```
+
+  <!-- board: preview-stone -->
 
   Adjust its look with the CSS variables `--shudan-preview-stone-scale` (default
   `.9`) and `--shudan-preview-stone-opacity` (default `.5`) on `.shudan-goban`,
