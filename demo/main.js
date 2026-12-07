@@ -1,464 +1,458 @@
-import { h, render, Component } from "preact";
+import { h, render } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import Board from "@sabaki/go-board";
-import { Goban } from "../src/main.js";
+import { BoundedGoban } from "../src/main.js";
+import * as sample from "./data.js";
 
-const chineseCoord = [
-  "一",
-  "二",
-  "三",
-  "四",
-  "五",
-  "六",
-  "七",
-  "八",
-  "九",
-  "十",
-  "十一",
-  "十二",
-  "十三",
-  "十四",
-  "十五",
-  "十六",
-  "十七",
-  "十八",
-  "十九",
+const letters = "ABCDEFGHJKLMNOPQRSTUVWXYZ";
+
+const boards = [
+  ["sample", "Sample game"],
+  ["19", "19x19"],
+  ["13", "13x13"],
+  ["9", "9x9"],
 ];
 
-const signMap = [
-  [0, 0, 0, -1, -1, -1, 1, 0, 1, 1, -1, -1, 0, -1, 0, -1, -1, 1, 0],
-  [0, 0, -1, 0, -1, 1, 1, 1, 0, 1, -1, 0, -1, -1, -1, -1, 1, 1, 0],
-  [0, 0, -1, -1, -1, 1, 1, 0, 0, 1, 1, -1, -1, 1, -1, 1, 0, 1, 0],
-  [0, 0, 0, 0, -1, -1, 1, 0, 1, -1, 1, 1, 1, 1, 1, 0, 1, 0, 0],
-  [0, 0, 0, 0, -1, 0, -1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0],
-  [0, 0, -1, 0, 0, -1, -1, 1, 0, -1, -1, 1, -1, -1, 0, 1, 0, 0, 1],
-  [0, 0, 0, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, 1, 1, 1],
-  [0, 0, -1, 1, 1, 0, 1, -1, -1, 1, 0, 1, -1, 0, 1, -1, -1, -1, 1],
-  [0, 0, -1, -1, 1, 1, 1, 0, -1, 1, -1, -1, 0, -1, -1, 1, 1, 1, 1],
-  [0, 0, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -1, -1, 1, -1, -1],
-  [-1, -1, -1, -1, 1, 1, 1, -1, 0, -1, 1, -1, -1, 0, -1, 1, 1, -1, 0],
-  [-1, 1, -1, 0, -1, -1, -1, -1, -1, -1, 1, -1, 0, -1, -1, 1, -1, 0, -1],
-  [1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 0, 1, -1, 0, -1, 1, -1, -1, 0],
-  [0, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, 1, -1, 1, -1, 1, 1, -1, 1],
-  [0, 0, -1, 1, 0, 0, 1, 1, -1, -1, 0, 1, -1, 1, -1, 1, -1, 0, -1],
-  [0, 0, 1, 0, 1, 0, 1, 1, 1, -1, -1, 1, -1, -1, 1, -1, -1, -1, 0],
-  [0, 0, 0, 0, 1, 1, 0, 1, -1, 0, -1, -1, 1, 1, 1, 1, -1, -1, -1],
-  [0, 0, 1, 1, -1, 1, 1, -1, 0, -1, -1, 1, 1, 1, 1, 0, 1, -1, 1],
-  [0, 0, 0, 1, -1, -1, -1, -1, -1, 0, -1, -1, 1, 1, 0, 1, 1, 1, 0],
+const themes = [
+  ["default", "Default"],
+  ["slate", "Slate"],
+  ["paper", "Paper"],
 ];
 
-const paintMap = [
-  [-1, -1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1],
-  [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
-  [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, -1, -1, 1, -1, 1, 1, 1, 1],
-  [-1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [-1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1],
-  [-1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, -1, -1, 0, 1, 1, 1, 1],
-  [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, 1, 1, 1],
-  [-1, -1, -1, 1, 1, 1, 1, -1, -1, 1, 0, 1, -1, -1, -1, -1, -1, -1, 1],
-  [-1, -1, -1, -1, 1, 1, 1, 0, -1, 1, -1, -1, -1, -1, -1, 1, 1, 1, 1],
-  [-1, -1, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -1, -1, 1, -1, -1],
-  [-1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, -1],
-  [-1, 1, -1, 0, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1],
-  [1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1, -1, -1],
-  [1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, -1, -1, -1, 1, 1, -1, -1],
-  [1, 1, 1, 1, 1, 1, 1, 1, -1, -1, 0, 1, -1, -1, -1, 1, -1, -1, -1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, 1, -1, -1, 1, -1, -1, -1, -1],
-  [1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1],
-  [1, 1, 1, 1, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, -1, 1],
-  [1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1],
-].map((row) => row.map((sign) => ((Math.random() * 2 + 1) / 3) * sign));
+const groups = [
+  [
+    "Display",
+    [
+      ["showCoordinates", "Coordinates"],
+      ["alternateCoordinates", "Chinese coordinates"],
+      ["fuzzyStonePlacement", "Fuzzy stone placement"],
+      ["animateStonePlacement", "Animate stone placement"],
+      ["partial", "Partial board"],
+      ["busy", "Busy"],
+    ],
+  ],
+  [
+    "Overlays",
+    [
+      ["previewStone", "Preview stone on hover"],
+      ["markerMap", "Markers"],
+      ["ghostStoneMap", "Ghost stones"],
+      ["paintMap", "Paint map"],
+      ["heatMap", "Heat map"],
+      ["lines", "Lines and arrows"],
+      ["selectedVertices", "Selected vertices"],
+      ["dimmedVertices", "Dimmed stones"],
+    ],
+  ],
+];
 
-const heatMap = (() => {
-  let _ = null;
-  let O = (strength, text) => ({ strength, text });
-  let O1 = O(1, "20%\n111");
-  let O5 = O(5, "67%\n2315");
-  let O9 = O(9, "80%\n13.5k");
+const themeCss = {
+  slate: `.shudan-goban {
+  --shudan-board-border-color: #1f2a33;
+  --shudan-board-background-color: #33434f;
+  --shudan-board-foreground-color: #c9d6df;
+}
+
+.shudan-goban-image {
+  background-image: none;
+}`,
+  paper: `.shudan-goban {
+  --shudan-board-border-color: #cbbfb0;
+  --shudan-board-background-color: #f4eadf;
+  --shudan-board-foreground-color: #383226;
+}
+
+.shudan-goban-image {
+  background-image: none;
+}`,
+};
+
+const start = (kind) => ({
+  board:
+    kind === "sample" ? new Board(sample.signMap) : Board.fromDimensions(+kind),
+  player: 1,
+  last: null,
+});
+
+const crop = (map, board) =>
+  map.slice(0, board.height).map((row) => row.slice(0, board.width));
+
+const literal = (value) =>
+  JSON.stringify(value)
+    .replace(/"(\w+)":/g, "$1: ")
+    .replace(/,/g, ", ")
+    .replace(/\{/g, "{ ")
+    .replace(/\}/g, " }");
+
+function overlays(options, board) {
+  let inside = ([x, y]) => x < board.width && y < board.height;
+
+  return {
+    markerMap: options.markerMap ? crop(sample.markerMap, board) : null,
+    ghostStoneMap: options.ghostStoneMap
+      ? crop(sample.ghostStoneMap, board)
+      : null,
+    paintMap: options.paintMap ? crop(sample.paintMap, board) : null,
+    heatMap: options.heatMap ? crop(sample.heatMap, board) : null,
+    lines: options.lines
+      ? sample.lines.filter(({ v1, v2 }) => inside(v1) && inside(v2))
+      : [],
+    selectedVertices: options.selectedVertices
+      ? sample.selectedVertices.filter(inside)
+      : [],
+    dimmedVertices: options.dimmedVertices
+      ? sample.dimmedVertices.filter(inside)
+      : [],
+  };
+}
+
+const ranges = (options, board) =>
+  options.partial
+    ? {
+        rangeX: [Math.max(0, board.width - 11), board.width - 1],
+        rangeY: [Math.max(0, board.height - 7), board.height - 1],
+      }
+    : {};
+
+// The JSX for the board as currently configured
+function snippet(options, board, size) {
+  let { rangeX, rangeY } = ranges(options, board);
+  let { lines, selectedVertices, dimmedVertices } = overlays(options, board);
+  let list = (name, items) =>
+    items.length > 0 && [
+      `  ${name}={[`,
+      ...items.map((item) => `    ${literal(item)},`),
+      "  ]}",
+    ];
 
   return [
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, O(7), O9, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, O(3), _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, O(2), _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, O1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, O5, O(4), _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-  ];
-})();
+    "<BoundedGoban",
+    `  maxWidth={${size}}`,
+    `  maxHeight={${size}}`,
+    "  signMap={signMap}",
+    options.showCoordinates && "  showCoordinates",
+    options.showCoordinates &&
+      options.alternateCoordinates && [
+        "  coordX={(x) => chineseNumerals[x]}",
+        "  coordY={(y) => y + 1}",
+      ],
+    options.fuzzyStonePlacement && "  fuzzyStonePlacement",
+    options.animateStonePlacement && "  animateStonePlacement",
+    rangeX && `  rangeX={${literal(rangeX)}}`,
+    rangeY && `  rangeY={${literal(rangeY)}}`,
+    options.busy && "  busy",
+    options.markerMap && "  markerMap={markerMap}",
+    options.ghostStoneMap && "  ghostStoneMap={ghostStoneMap}",
+    options.paintMap && "  paintMap={paintMap}",
+    options.heatMap && "  heatMap={heatMap}",
+    list("lines", lines),
+    list("selectedVertices", selectedVertices),
+    list("dimmedVertices", dimmedVertices),
+    options.previewStone && [
+      "  previewStone={hover && { vertex: hover, sign: player }}",
+      "  onVertexMouseEnter={(evt, vertex) => setHover(vertex)}",
+      "  onVertexMouseLeave={() => setHover(null)}",
+    ],
+    "  onVertexClick={(evt, vertex) => play(vertex)}",
+    "/>",
+  ]
+    .flat(2)
+    .filter(Boolean)
+    .join("\n");
+}
 
-const markerMap = (() => {
-  let _ = null;
-  let O = { type: "circle" };
-  let X = { type: "cross" };
-  let T = { type: "triangle" };
-  let Q = { type: "square" };
-  let $ = { type: "point" };
-  let S = { type: "loader" };
-  let L = (label) => ({ type: "label", label });
-  let A = L("a");
-  let B = L("b");
-  let C = L("c");
-  let longLabel = L("Long\nlabel with linebreak");
-
+function stylesheet(options) {
   return [
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, X, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, X, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, X, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, T, T, T, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, $, $, $, _, _, _, _, _, _, _, _, _, _, _, S, S, S, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, Q, _, _, _, _, _, _, _, _, _, longLabel],
-    [_, _, _, _, _, _, _, _, Q, _, _, _, _, _, _, _, _, _, C],
-    [_, _, _, _, _, _, _, _, Q, _, _, _, _, _, _, _, _, _, B],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, A],
-  ];
-})();
+    themeCss[options.theme],
+    options.showCoordinates &&
+      options.alternateCoordinates &&
+      `.shudan-coordx span {
+  font-size: 0.45em;
+}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
 
-const ghostStoneMap = (() => {
-  let _ = null;
-  let O = (t) => ({ sign: -1, type: t });
-  let X = (t) => ({ sign: 1, type: t });
-  let o = (t) => ({ sign: -1, type: t, faint: true });
-  let x = (t) => ({ sign: 1, type: t, faint: true });
-  let [Xg, xg] = [X, x].map((f) => f("good"));
-  let [Xb, xb] = [X, x].map((f) => f("bad"));
-  let [Xi, xi] = [X, x].map((f) => f("interesting"));
-  let [Xd, xd] = [X, x].map((f) => f("doubtful"));
+// Width of the element and height of the window, to size the board with
+function useRoom(ref) {
+  let [room, setRoom] = useState({ width: 0, height: window.innerHeight });
 
-  return [
-    [X(), x(), _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [O(), o(), _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [Xg, xg, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [Xi, xi, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [Xd, xd, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [Xb, xb, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-    [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-  ];
-})();
+  useEffect(() => {
+    let measure = () =>
+      setRoom({
+        width: Math.floor(ref.current.clientWidth),
+        height: window.innerHeight,
+      });
+    let observer = new ResizeObserver(measure);
 
-const createTwoWayCheckBox =
-  (component) =>
-  ({ stateKey, text }) =>
-    h(
-      "label",
-      {
-        style: {
-          display: "flex",
-          alignItems: "center",
-        },
-      },
+    observer.observe(ref.current);
+    window.addEventListener("resize", measure);
 
-      h("input", {
-        style: { marginRight: ".5em" },
-        type: "checkbox",
-        checked: component.state[stateKey],
-
-        onClick: () =>
-          component.setState((s) => ({ [stateKey]: !s[stateKey] })),
-      }),
-
-      h("span", { style: { userSelect: "none" } }, text)
-    );
-
-class App extends Component {
-  constructor(props) {
-    super(props);
-
-    this.state = {
-      board: new Board(signMap),
-      vertexSize: 24,
-      showCoordinates: false,
-      alternateCoordinates: false,
-      showCorner: false,
-      showDimmedStones: false,
-      fuzzyStonePlacement: false,
-      animateStonePlacement: false,
-      showPaintMap: false,
-      showHeatMap: false,
-      showMarkerMap: false,
-      showGhostStones: false,
-      showPreviewStone: false,
-      shift: false,
-      hover: null,
-      showLines: false,
-      showSelection: false,
-      isBusy: false,
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
     };
+  }, []);
 
-    this.CheckBox = createTwoWayCheckBox(this);
+  return room;
+}
+
+const Choice = ({ legend, name, options, value, onChange }) =>
+  h(
+    "fieldset",
+    { class: "pg-choice" },
+    h("legend", null, legend),
+    h(
+      "div",
+      null,
+      options.map(([key, text]) =>
+        h(
+          "label",
+          { key },
+          h("input", {
+            type: "radio",
+            name,
+            checked: key === value,
+            onChange: () => onChange(key),
+          }),
+          h("span", null, text),
+        ),
+      ),
+    ),
+  );
+
+const Code = ({ title, text }) => {
+  let [copied, setCopied] = useState(false);
+
+  let copy = async () => {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
+  return h(
+    "section",
+    { class: "pg-code" },
+    h(
+      "header",
+      null,
+      h("h2", null, title),
+      h(
+        "button",
+        { type: "button", onClick: copy },
+        copied ? "Copied" : "Copy",
+      ),
+    ),
+    h("pre", null, h("code", null, text)),
+  );
+};
+
+function Playground() {
+  let [kind, setKind] = useState("sample");
+  let [history, setHistory] = useState(() => [start("sample")]);
+  let [hover, setHover] = useState(null);
+  let [options, setOptions] = useState({
+    theme: "default",
+    showCoordinates: true,
+    alternateCoordinates: false,
+    fuzzyStonePlacement: true,
+    animateStonePlacement: true,
+    partial: false,
+    busy: false,
+    previewStone: true,
+    markerMap: false,
+    ghostStoneMap: false,
+    paintMap: false,
+    heatMap: false,
+    lines: false,
+    selectedVertices: false,
+    dimmedVertices: false,
+  });
+
+  let stage = useRef(null);
+  let room = useRoom(stage);
+  // Leave room for the page around the board on short windows
+  let size = Math.max(280, Math.min(room.width, room.height - 280));
+
+  let { board, player, last } = history[history.length - 1];
+  let set = (key) => (value) => setOptions((o) => ({ ...o, [key]: value }));
+
+  let problem = (vertex) => {
+    let move = board.analyzeMove(player, vertex);
+
+    return move.overwrite
+      ? "occupied"
+      : move.suicide
+        ? "suicide"
+        : move.ko
+          ? "ko, play elsewhere first"
+          : null;
+  };
+
+  let play = (vertex) => {
+    if (problem(vertex) != null) return;
+
+    setHistory((moves) => [
+      ...moves,
+      { board: board.makeMove(player, vertex), player: -player, last: vertex },
+    ]);
+  };
+
+  let restart = (next) => {
+    setKind(next);
+    setHistory([start(next)]);
+    setHover(null);
+  };
+
+  let { markerMap, ...rest } = overlays(options, board);
+
+  if (markerMap == null && last != null) {
+    markerMap = board.signMap.map((row, y) =>
+      row.map((_, x) =>
+        x === last[0] && y === last[1] ? { type: "point" } : null,
+      ),
+    );
   }
 
-  componentDidMount() {
-    // Holding Shift previews white; Shift-click plays it.
-    let updateShift = (evt) => this.setState({ shift: evt.shiftKey });
+  let css = stylesheet(options);
 
-    window.addEventListener("keydown", updateShift);
-    window.addEventListener("keyup", updateShift);
-    window.addEventListener("blur", () => this.setState({ shift: false }));
-  }
+  return h(
+    "div",
+    { class: `pg pg-theme-${options.theme}` },
 
-  render() {
-    let {
-      vertexSize,
-      showCoordinates,
-      alternateCoordinates,
-      showCorner,
-      showDimmedStones,
-      fuzzyStonePlacement,
-      animateStonePlacement,
-      showPaintMap,
-      showHeatMap,
-      showMarkerMap,
-      showGhostStones,
-      showPreviewStone,
-      shift,
-      hover,
-      showLines,
-      showSelection,
-    } = this.state;
-
-    return h(
-      "section",
+    h(
+      "div",
       {
-        style: {
-          display: "grid",
-          gridTemplateColumns: "15em auto",
-          gridColumnGap: "1em",
-        },
+        class: options.alternateCoordinates
+          ? "pg-stage pg-chinese"
+          : "pg-stage",
+        ref: stage,
+        onMouseLeave: () => setHover(null),
       },
 
-      h(
-        "form",
-        {
-          style: {
-            display: "flex",
-            flexDirection: "column",
-          },
-        },
+      room.width > 0 &&
+        h(BoundedGoban, {
+          maxWidth: size,
+          maxHeight: size,
+          innerProps: { onContextMenu: (evt) => evt.preventDefault() },
 
-        h(
-          "p",
-          { style: { margin: "0 0 .5em 0" } },
-          "Size: ",
+          signMap: board.signMap,
+          busy: options.busy,
+          showCoordinates: options.showCoordinates,
+          coordX: options.alternateCoordinates
+            ? (x) => sample.chineseCoord[x]
+            : undefined,
+          coordY: options.alternateCoordinates ? (y) => y + 1 : undefined,
+          fuzzyStonePlacement: options.fuzzyStonePlacement,
+          animateStonePlacement: options.animateStonePlacement,
+          ...ranges(options, board),
 
-          h(
-            "button",
-            {
-              type: "button",
-              onClick: (evt) => {
-                this.setState((s) => ({
-                  vertexSize: Math.max(s.vertexSize - 4, 4),
-                }));
-              },
-            },
-            "-"
-          ),
-          " ",
+          markerMap,
+          ...rest,
+          previewStone:
+            options.previewStone && hover != null && problem(hover) == null
+              ? { vertex: hover, sign: player }
+              : null,
 
-          h(
-            "button",
-            {
-              type: "button",
-              title: "Reset",
-              onClick: (evt) => {
-                this.setState({ vertexSize: 24 });
-              },
-            },
-            "•"
-          ),
-          " ",
+          onVertexMouseEnter: (evt, vertex) => setHover(vertex),
+          onVertexMouseLeave: () => setHover(null),
+          onVertexClick: (evt, vertex) => play(vertex),
+        }),
+    ),
 
-          h(
-            "button",
-            {
-              type: "button",
-              onClick: (evt) => {
-                this.setState((s) => ({ vertexSize: s.vertexSize + 4 }));
-              },
-            },
-            "+"
-          )
-        ),
-
-        h(
-          "p",
-          { style: { margin: "0 0 .5em 0" } },
-          "Stones: ",
-
-          h(
-            "button",
-            {
-              type: "button",
-              title: "Reset",
-              onClick: (evt) => {
-                this.setState({ board: new Board(signMap) });
-              },
-            },
-            "•"
-          )
-        ),
-
-        h(this.CheckBox, {
-          stateKey: "showCoordinates",
-          text: "Show coordinates",
-        }),
-        h(this.CheckBox, {
-          stateKey: "alternateCoordinates",
-          text: "Alternate coordinates",
-        }),
-        h(this.CheckBox, {
-          stateKey: "showCorner",
-          text: "Show lower right corner only",
-        }),
-        h(this.CheckBox, {
-          stateKey: "showDimmedStones",
-          text: "Dim dead stones",
-        }),
-        h(this.CheckBox, {
-          stateKey: "fuzzyStonePlacement",
-          text: "Fuzzy stone placement",
-        }),
-        h(this.CheckBox, {
-          stateKey: "animateStonePlacement",
-          text: "Animate stone placement",
-        }),
-        h(this.CheckBox, { stateKey: "showMarkerMap", text: "Show markers" }),
-        h(this.CheckBox, {
-          stateKey: "showGhostStones",
-          text: "Show ghost stones",
-        }),
-        h(this.CheckBox, {
-          stateKey: "showPreviewStone",
-          text: "Preview stone on hover",
-        }),
-        h(this.CheckBox, { stateKey: "showPaintMap", text: "Show paint map" }),
-        h(this.CheckBox, { stateKey: "showHeatMap", text: "Show heat map" }),
-        h(this.CheckBox, { stateKey: "showLines", text: "Show lines" }),
-        h(this.CheckBox, { stateKey: "showSelection", text: "Show selection" }),
-        h(this.CheckBox, { stateKey: "isBusy", text: "Busy" })
-      ),
+    h(
+      "form",
+      { class: "pg-panel", onSubmit: (evt) => evt.preventDefault() },
 
       h(
         "div",
-        {},
-        h(Goban, {
-          innerProps: {
-            onContextMenu: (evt) => evt.preventDefault(),
-          },
-
-          vertexSize,
-          busy: this.state.isBusy,
-          rangeX: showCorner ? [8, 18] : undefined,
-          rangeY: showCorner ? [12, 18] : undefined,
-          coordX: alternateCoordinates ? (i) => chineseCoord[i] : undefined,
-          coordY: alternateCoordinates ? (i) => i + 1 : undefined,
-
-          signMap: this.state.board.signMap,
-          showCoordinates,
-          fuzzyStonePlacement,
-          animateStonePlacement,
-          paintMap: showPaintMap && paintMap,
-          heatMap: showHeatMap && heatMap,
-          markerMap: showMarkerMap && markerMap,
-          ghostStoneMap: showGhostStones && ghostStoneMap,
-          previewStone:
-            showPreviewStone && hover != null
-              ? { vertex: hover, sign: shift ? -1 : 1 }
-              : null,
-
-          lines: showLines
+        { class: "pg-status" },
+        h(
+          "p",
+          { class: "pg-turn" },
+          h("span", { class: `pg-stone pg-sign_${player}` }),
+          player > 0 ? "Black to play" : "White to play",
+        ),
+        h(
+          "p",
+          { class: "pg-readout" },
+          hover != null
             ? [
-                { type: "line", v1: [15, 6], v2: [12, 15] },
-                { type: "arrow", v1: [10, 4], v2: [5, 7] },
+                h("b", null, letters[hover[0]] + (board.height - hover[1])),
+                ": ",
+                problem(hover) ?? "click to play",
               ]
-            : [],
-
-          dimmedVertices: showDimmedStones
-            ? [
-                [2, 14],
-                [2, 13],
-                [5, 13],
-                [6, 13],
-                [9, 3],
-                [9, 5],
-                [10, 5],
-                [14, 7],
-                [13, 13],
-                [13, 14],
-                [18, 13],
-              ]
-            : [],
-
-          selectedVertices: showSelection
-            ? [
-                [8, 7],
-                [9, 7],
-                [9, 8],
-                [10, 7],
-                [10, 8],
-              ]
-            : [],
-
-          onVertexMouseEnter: (evt, vertex) => this.setState({ hover: vertex }),
-          onVertexMouseLeave: () => this.setState({ hover: null }),
-
-          onVertexMouseDown: (evt) => {
-            // Keep Shift-click from selecting text
-            if (evt.shiftKey) evt.preventDefault();
-          },
-
-          onVertexMouseUp: (evt, [x, y]) => {
-            let sign = evt.button === 0 && !evt.shiftKey ? 1 : -1;
-            let newBoard = this.state.board.makeMove(sign, [x, y]);
-
-            this.setState({ board: newBoard });
-          },
-        }),
-
-        alternateCoordinates &&
+            : `Captures: black ${board.getCaptures(1)}, white ${board.getCaptures(-1)}`,
+        ),
+        h(
+          "p",
+          { class: "pg-actions" },
           h(
-            "style",
-            {},
-            `.shudan-coordx span {
-                font-size: .45em;
-            }`
-          )
-      )
-    );
-  }
+            "button",
+            {
+              type: "button",
+              disabled: history.length < 2,
+              onClick: () => setHistory((moves) => moves.slice(0, -1)),
+            },
+            "Undo",
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              disabled: history.length < 2,
+              onClick: () => restart(kind),
+            },
+            "Reset",
+          ),
+        ),
+      ),
+
+      h(Choice, {
+        legend: "Board",
+        name: "board",
+        options: boards,
+        value: kind,
+        onChange: restart,
+      }),
+
+      groups.map(([legend, items]) =>
+        h(
+          "fieldset",
+          { key: legend, class: "pg-checks" },
+          h("legend", null, legend),
+          items.map(([key, text]) =>
+            h(
+              "label",
+              { key },
+              h("input", {
+                type: "checkbox",
+                checked: options[key],
+                onChange: (evt) => set(key)(evt.currentTarget.checked),
+              }),
+              h("span", null, text),
+            ),
+          ),
+        ),
+      ),
+
+      h(Choice, {
+        legend: "Theme",
+        name: "theme",
+        options: themes,
+        value: options.theme,
+        onChange: set("theme"),
+      }),
+    ),
+
+    h(
+      "div",
+      { class: "pg-codes" },
+      h(Code, { title: "JSX", text: snippet(options, board, size) }),
+      css !== "" && h(Code, { title: "CSS", text: css }),
+    ),
+  );
 }
 
-render(h(App), document.getElementById("root"));
+render(h(Playground), document.getElementById("root"));
