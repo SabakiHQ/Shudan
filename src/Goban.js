@@ -83,7 +83,17 @@ export default class Goban extends Component {
       selectedVertices = [],
       dimmedVertices = [],
       stoneVariationCounts = {},
+      previewStone,
     } = this.props;
+
+    let previewVertex =
+      previewStone != null &&
+      (previewStone.sign === 1 || previewStone.sign === -1) &&
+      xs.includes(previewStone.vertex?.[0]) &&
+      ys.includes(previewStone.vertex?.[1]) &&
+      !signMap?.[previewStone.vertex[1]]?.[previewStone.vertex[0]]
+        ? previewStone.vertex
+        : null;
 
     let getStoneVariation = (sign, seed) => {
       let count = stoneVariationCounts?.[sign];
@@ -227,6 +237,35 @@ export default class Goban extends Component {
             })
           )
         ),
+
+        previewVertex != null &&
+          h(
+            "div",
+            {
+              key: "preview",
+              className: "shudan-preview",
+              style: {
+                position: "absolute",
+                left: `${previewVertex[0] - xs[0]}em`,
+                top: `${previewVertex[1] - ys[0]}em`,
+                width: "1em",
+                height: "1em",
+                pointerEvents: "none",
+                zIndex: 2,
+              },
+            },
+
+            h("div", {
+              className: classnames(
+                "shudan-stone-image",
+                `shudan-sign_${previewStone.sign}`,
+                `shudan-random_${getStoneVariation(
+                  previewStone.sign,
+                  randomMap?.[previewVertex[1]]?.[previewVertex[0]]
+                )}`
+              ),
+            })
+          ),
 
         h(
           "svg",

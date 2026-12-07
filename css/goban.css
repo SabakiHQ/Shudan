@@ -11,6 +11,9 @@
     --shudan-white-background-color: #eee;
     --shudan-white-foreground-color: #222;
 
+    --shudan-preview-stone-scale: .9;
+    --shudan-preview-stone-opacity: .5;
+
     position: relative;
     isolation: isolate;
     border: var(--shudan-board-border-width) solid var(--shudan-board-border-color);
@@ -277,6 +280,18 @@
   .shudan-vertex.shudan-ghost_bad .shudan-ghost::before {
     background: #F02311;
 }
+
+/* Preview stone */
+
+.shudan-preview .shudan-stone-image {
+    position: absolute;
+    top: .04em;
+    left: .04em;
+    width: calc(100% - .08em);
+    height: calc(100% - .08em);
+    opacity: var(--shudan-preview-stone-opacity);
+    transform: scale(var(--shudan-preview-stone-scale));
+  }
 
 /* Paint map */
 
