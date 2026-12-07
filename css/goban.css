@@ -290,7 +290,11 @@
     width: calc(100% - .08em);
     height: calc(100% - .08em);
     opacity: var(--shudan-preview-stone-opacity);
-    transform: scale(var(--shudan-preview-stone-scale));
+    transform: translate(
+        var(--shudan-grid-offset, 0px),
+        var(--shudan-grid-offset, 0px)
+      )
+      scale(var(--shudan-preview-stone-scale));
   }
 
 /* Paint map */
