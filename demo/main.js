@@ -380,7 +380,6 @@ class App extends Component {
           },
 
           vertexSize,
-          animate: true,
           busy: this.state.isBusy,
           rangeX: showCorner ? [8, 18] : undefined,
           rangeY: showCorner ? [12, 18] : undefined,

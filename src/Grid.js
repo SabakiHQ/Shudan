@@ -1,5 +1,6 @@
 import { createElement as h } from "preact";
 import { useMemo } from "preact/hooks";
+import classnames from "classnames";
 
 export default function Grid(props) {
   let { vertexSize, width, height, xs, ys, hoshis } = props;
@@ -32,7 +33,9 @@ export default function Grid(props) {
           return h("rect", {
             key: `h${i}`,
 
-            className: "shudan-gridline shudan-horizontal",
+            className: classnames("shudan-gridline", "shudan-horizontal", {
+              "shudan-boundary": ys[i] === 0 || ys[i] === height - 1
+            }),
             x: fl(x),
             y: fl((2 * i + 1) * halfVertexSize - 0.5),
             width:
@@ -49,7 +52,9 @@ export default function Grid(props) {
           return h("rect", {
             key: `v${i}`,
 
-            className: "shudan-gridline shudan-vertical",
+            className: classnames("shudan-gridline", "shudan-vertical", {
+              "shudan-boundary": xs[i] === 0 || xs[i] === width - 1
+            }),
             x: fl((2 * i + 1) * halfVertexSize - 0.5),
             y: fl(y),
             width: 1,

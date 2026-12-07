@@ -581,3 +581,42 @@ describe("Goban: grid offset", () => {
     expect(offset(25)).toBe("0px");
   });
 });
+
+// #24: on a partial board the cut edges look like the real ones, so lines on
+// the board's actual edge get .shudan-boundary for themes to style.
+describe("Goban: grid boundary lines", () => {
+  const boundaries = (container, direction) =>
+    [...container.querySelectorAll(`.shudan-gridline.shudan-${direction}`)].map(
+      (line) => line.classList.contains("shudan-boundary"),
+    );
+
+  it("marks the lines on the board's edges", () => {
+    const c = renderGoban({ signMap: board(5, 5) });
+
+    expect(boundaries(c, "horizontal")).toEqual([
+      true,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(boundaries(c, "vertical")).toEqual([
+      true,
+      false,
+      false,
+      false,
+      true,
+    ]);
+  });
+
+  it("marks only the real edges of a partial board", () => {
+    const c = renderGoban({
+      signMap: board(5, 5),
+      rangeX: [0, 2],
+      rangeY: [1, 4],
+    });
+
+    expect(boundaries(c, "vertical")).toEqual([true, false, false]);
+    expect(boundaries(c, "horizontal")).toEqual([false, false, false, true]);
+  });
+});

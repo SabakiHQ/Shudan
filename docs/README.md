@@ -18,11 +18,11 @@ Use npm to install:
 $ npm install @sabaki/shudan
 ```
 
-To use this module, require it as follows:
+Then import it:
 
 ```js
-const { h } = require("preact");
-const { Goban } = require("@sabaki/shudan");
+import { h } from "preact";
+import { Goban } from "@sabaki/shudan";
 
 const CustomComponent = (props) => (
   <Goban vertexSize={24} signMap={props.signMap} />
@@ -40,8 +40,8 @@ installed.
 
 ### Using with React
 
-Shudan is fully compatible with React. In your webpack configuration,
-additionally alias `preact` and `preact/hooks` to `react`:
+Shudan works with React 18 or later. Have your bundler alias `preact` and
+`preact/hooks` to `react`. With webpack:
 
 ```js
 module.exports = {
@@ -53,6 +53,19 @@ module.exports = {
     },
   },
 };
+```
+
+Vite takes the same object as `resolve.alias`, and esbuild as its `alias` build
+option (`--alias:preact=react --alias:preact/hooks=react` on the command line).
+
+The TypeScript definitions describe Preact components, which React's JSX types
+don't accept. Cast the components once:
+
+```ts
+import type { ComponentType } from "react";
+import { Goban as ShudanGoban, type GobanProps } from "@sabaki/shudan";
+
+const Goban = ShudanGoban as unknown as ComponentType<GobanProps>;
 ```
 
 ### Board Representation
@@ -87,9 +100,9 @@ Board positions are represented by a **vertex**, i.e. an array of the form
 
 ### Styling
 
-Shudan only uses `<div>`, `<span>`, `<svg>`, `<rect>`, and `<circle>` elements
-with class names prefixed with `shudan-`. Override the background image for
-certain classes to customize the appearance:
+Shudan only uses `<div>`, `<span>`, `<svg>`, `<g>`, `<rect>`, `<circle>`, and
+`<path>` elements with class names prefixed with `shudan-`. Override the
+background image for certain classes to customize the appearance:
 
 ```css
 .shudan-goban-image {
@@ -192,6 +205,18 @@ different pattern to each stone:
 }
 ```
 
+Grid lines are `<rect>` elements with the class `.shudan-gridline` and either
+`.shudan-horizontal` or `.shudan-vertical`. Lines on the edge of the board also
+get `.shudan-boundary`, which helps on a partial board (`rangeX`, `rangeY`),
+where the real edges otherwise look like the cut ones:
+
+```css
+.shudan-gridline.shudan-boundary {
+  stroke: var(--shudan-board-foreground-color);
+  stroke-width: 1px;
+}
+```
+
 ## API Reference
 
 ### `Goban` Component
@@ -264,6 +289,18 @@ All props are optional. The following props are supported:
   adjusting nearby stones if necessary. Only works if `fuzzyStonePlacement` is
   set to `true`. Only triggers animation if `signMap` prop updates with a new
   object.
+
+- `animationDuration` `<number>` - Default: `200`
+
+  How long the stone placement animation lasts, in milliseconds. If you change
+  it, change the `transition` of `.shudan-animate .shudan-stone` in your CSS
+  (`.2s` in `goban.css`) to match.
+
+- `stoneVariationCounts` `<Object>` - Default: `{}`
+
+  The number of stone image variations per color, for example
+  `{1: 12, [-1]: 7}`. Missing or invalid counts default to five. See
+  [Styling](#styling).
 
 #### Map Props
 
