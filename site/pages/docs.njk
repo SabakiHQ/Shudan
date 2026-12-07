@@ -1,0 +1,82 @@
+---
+layout: base.njk
+section: docs
+boards: true
+pagination:
+  data: docs.pages
+  size: 1
+  alias: doc
+permalink: "{{ doc.url }}"
+eleventyComputed:
+  title: "Documentation{% if not doc.isLatest %} ({{ doc.label }}){% endif %}"
+  canonical: "{% if doc.isLatest %}docs/{% endif %}"
+---
+<div class="sheet docs">
+  <aside class="docs-side">
+    <details class="versions">
+      <summary>
+        <span>Version</span>
+        {{ doc.label }}{% if doc.isLatest %} (latest){% endif %}
+      </summary>
+      <ul>
+        {%- for version in docs.versions %}
+        <li>
+          <a href="{{ version.url }}"{% if version.id == doc.id %} aria-current="true"{% endif %}>
+            {{ version.label }}
+            {%- if version.isLatest %} (latest){% elif version.isNext %} (unreleased){% endif %}
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </details>
+
+    <details class="toc" open>
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+        {%- for group in doc.toc %}
+        <a class="toc-group" href="#{{ group.id }}">{{ group.text }}</a>
+        <ul>
+          {%- for item in group.children %}
+          <li><a href="#{{ item.id }}">{{ item.text }}</a></li>
+          {%- endfor %}
+        </ul>
+        {%- endfor %}
+      </nav>
+    </details>
+  </aside>
+
+  <article class="prose">
+    {%- if doc.isNext %}
+    <p class="notice">
+      This page follows the master branch and may describe changes that are
+      not released yet. The latest release is
+      <a href="/docs/">{{ docs.latest }}</a>.
+    </p>
+    {%- elif not doc.isLatest %}
+    <p class="notice">
+      This is the documentation for Shudan {{ doc.label }}. The latest release
+      is <a href="/docs/">{{ docs.latest }}</a>.
+    </p>
+    {%- endif %}
+
+    <h1>Documentation</h1>
+    <p class="meta">
+      {% if doc.isNext %}Shudan master{% else %}Shudan {{ doc.label }}, released {{ doc.date | date }}{% endif %}.
+      <a href="{{ doc.source }}">View source</a>
+    </p>
+
+    {{ doc.html | safe }}
+  </article>
+</div>
+
+<script>
+  // Keep the place when switching versions, and start with the page
+  // navigation closed on narrow screens.
+  for (let link of document.querySelectorAll(".versions a")) {
+    link.addEventListener("click", () => (link.hash = location.hash));
+  }
+
+  if (matchMedia("(max-width: 860px)").matches) {
+    document.querySelector(".toc").open = false;
+  }
+</script>

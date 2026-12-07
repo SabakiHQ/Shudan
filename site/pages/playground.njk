@@ -1,0 +1,27 @@
+---
+layout: base.njk
+title: Playground
+section: playground
+playground: true
+canonical: "playground/"
+description: Try Shudan's props on a live Go board and copy the code.
+---
+<div class="sheet wide">
+  <div class="prose">
+    <h1>Playground</h1>
+    <p class="lede">
+      Try Shudan's props on a live board. Click to play; the code underneath
+      follows your settings.
+    </p>
+  </div>
+
+  <div id="root">
+    <noscript><p>The playground needs JavaScript.</p></noscript>
+  </div>
+
+  <p class="meta">
+    Built from <a href="{{ site.repoUrl }}/tree/master/demo">the demo</a> in
+    the Shudan repository at
+    <a href="{{ site.repoUrl }}/commit/{{ site.commit }}">{{ site.commit }}</a>.
+  </p>
+</div>

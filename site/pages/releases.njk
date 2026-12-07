@@ -1,0 +1,30 @@
+---
+layout: base.njk
+title: Releases
+section: releases
+canonical: "releases/"
+description: Release notes for every published version of Shudan.
+---
+<div class="sheet">
+  <div class="prose">
+    <h1>Releases</h1>
+    <p class="lede">
+      Release notes for Shudan, taken from its
+      <a href="{{ site.repoUrl }}/releases">GitHub Releases</a>. Install any
+      of them with <code>npm install @sabaki/shudan@version</code>.
+    </p>
+
+    {%- for release in releases %}
+    <article class="release" id="{{ release.tag }}">
+      <h2><a href="/releases/{{ release.tag }}/">{{ release.title }}</a></h2>
+      <p class="meta">
+        <time datetime="{{ release.date }}">{{ release.date | date }}</time>
+        {%- if release.prerelease %} (prerelease){% endif %}
+      </p>
+      {{ release.html | safe }}
+    </article>
+    {%- else %}
+    <p>The release notes could not be loaded for this build.</p>
+    {%- endfor %}
+  </div>
+</div>

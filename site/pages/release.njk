@@ -1,0 +1,32 @@
+---
+layout: base.njk
+section: releases
+pagination:
+  data: releases
+  size: 1
+  alias: release
+permalink: "/releases/{{ release.tag }}/"
+eleventyComputed:
+  title: "{{ release.title }}"
+  canonical: "releases/{{ release.tag }}/"
+---
+<div class="sheet">
+  <article class="prose release">
+    <p class="crumb"><a href="/releases/">Releases</a></p>
+    <h1>{{ release.title }}</h1>
+    <p class="meta">
+      <time datetime="{{ release.date }}">{{ release.date | date }}</time>
+      {%- if release.prerelease %} (prerelease){% endif %}
+    </p>
+
+    {{ release.html | safe }}
+
+    <ul class="release-links">
+      {%- if release.version in docs.ids %}
+      <li><a href="/docs/{{ release.version }}/">Documentation for {{ release.version }}</a></li>
+      {%- endif %}
+      <li><a href="{{ release.url }}">This release on GitHub</a></li>
+      <li><a href="{{ site.npmUrl }}/v/{{ release.version }}">This release on npm</a></li>
+    </ul>
+  </article>
+</div>

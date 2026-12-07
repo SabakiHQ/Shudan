@@ -8,3 +8,10 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+  - package-ecosystem: npm
+    directory: "/site"
+    schedule:
+      interval: monthly
+    groups:
+      site:
+        patterns: ["*"]
