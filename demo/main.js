@@ -210,6 +210,8 @@ class App extends Component {
       showHeatMap: false,
       showMarkerMap: false,
       showGhostStones: false,
+      showPreviewStone: false,
+      hover: null,
       showLines: false,
       showSelection: false,
       isBusy: false,
@@ -231,6 +233,8 @@ class App extends Component {
       showHeatMap,
       showMarkerMap,
       showGhostStones,
+      showPreviewStone,
+      hover,
       showLines,
       showSelection,
     } = this.state;
@@ -345,6 +349,10 @@ class App extends Component {
           stateKey: "showGhostStones",
           text: "Show ghost stones",
         }),
+        h(this.CheckBox, {
+          stateKey: "showPreviewStone",
+          text: "Preview stone on hover",
+        }),
         h(this.CheckBox, { stateKey: "showPaintMap", text: "Show paint map" }),
         h(this.CheckBox, { stateKey: "showHeatMap", text: "Show heat map" }),
         h(this.CheckBox, { stateKey: "showLines", text: "Show lines" }),
@@ -376,6 +384,10 @@ class App extends Component {
           heatMap: showHeatMap && heatMap,
           markerMap: showMarkerMap && markerMap,
           ghostStoneMap: showGhostStones && ghostStoneMap,
+          previewStone:
+            showPreviewStone && hover != null
+              ? { vertex: hover, sign: 1 }
+              : null,
 
           lines: showLines
             ? [
@@ -409,6 +421,9 @@ class App extends Component {
                 [10, 8],
               ]
             : [],
+
+          onVertexMouseEnter: (evt, vertex) => this.setState({ hover: vertex }),
+          onVertexMouseLeave: () => this.setState({ hover: null }),
 
           onVertexMouseUp: (evt, [x, y]) => {
             let sign = evt.button === 0 ? 1 : -1;

@@ -161,6 +161,9 @@ Also override Shudan's default CSS custom properties to adjust the colors:
 
   --shudan-white-background-color: #fff;
   --shudan-white-foreground-color: #222;
+
+  --shudan-preview-stone-scale: 0.9;
+  --shudan-preview-stone-opacity: 0.5;
 }
 ```
 
