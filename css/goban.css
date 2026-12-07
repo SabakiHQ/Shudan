@@ -161,6 +161,9 @@
     stroke-width: .07em;
     pointer-events: none;
   }
+  .shudan-vertex .shudan-marker * {
+    vector-effect: non-scaling-stroke;
+  }
   .shudan-vertex.shudan-sign_1 .shudan-marker,
   .shudan-vertex.shudan-sign_-1 .shudan-marker {
     left: 0;
