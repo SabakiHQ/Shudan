@@ -4,6 +4,15 @@ import { renderNotes } from "./markdown.js";
 const repo = "SabakiHQ/Shudan";
 
 // Release notes come from the GitHub Releases of the repository.
+// A GitHub Release may point to its page here. On that page the line would
+// link to itself, so it is left out of the notes.
+function withoutOwnLink({ body, tag_name: tag }) {
+  return (body ?? "")
+    .split("\n")
+    .filter((line) => !line.includes(`/changelog/${tag}/`))
+    .join("\n");
+}
+
 async function load() {
   let headers = {
     Accept: "application/vnd.github+json",
@@ -41,7 +50,7 @@ async function load() {
       date: release.published_at.slice(0, 10),
       prerelease: release.prerelease,
       url: release.html_url,
-      html: renderNotes(release.body, repo),
+      html: renderNotes(withoutOwnLink(release), repo),
       // A post in pages/changelog/<tag>/ takes the place of the plain page.
       hasPost: existsSync(
         new URL(
