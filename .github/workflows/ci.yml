@@ -19,6 +19,9 @@ jobs:
         run: npm install --no-save preact@${{ matrix.preact }}
       - name: Run tests
         run: npm test
+      # These need real layout and run in the runner's Chrome.
+      - name: Run layout tests
+        run: npm run test-layout
       # The demo build doubles as a bundle smoke check: the demo entry imports
       # ../src/main.js, so webpack pulling it in confirms the source compiles.
       - name: Build demo

@@ -43,7 +43,9 @@
   "devDependencies": {
     "@sabaki/go-board": "^1.4.3",
     "@testing-library/preact": "^3.2.6",
+    "@vitest/browser-playwright": "^5.1.2",
     "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
     "preact": "^11.3.0",
     "prettier": "^3.10.2",
     "vitest": "^5.1.2",
@@ -54,8 +56,9 @@
     "proseWrap": "always"
   },
   "scripts": {
-    "test": "vitest run",
-    "test-watch": "vitest",
+    "test": "vitest run --project unit",
+    "test-layout": "vitest run --project layout",
+    "test-watch": "vitest --project unit",
     "build-demo": "webpack --entry ./demo/main.js -o ./demo --output-filename bundle.js --progress --mode production",
     "watch-demo": "webpack --entry ./demo/main.js -o ./demo --output-filename bundle.js --progress --mode development --watch",
     "format": "prettier \"**/*.{js,html,md}\" --write"
