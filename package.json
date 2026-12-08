@@ -1,6 +1,6 @@
 {
   "name": "@sabaki/shudan",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "A highly customizable, low-level Preact Goban component.",
   "type": "module",
   "main": "./src/main.js",
