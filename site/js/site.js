@@ -1,5 +1,5 @@
-// Live boards for the landing page and the docs. An element with a
-// `data-board` attribute gets the preset of that name.
+// Live boards for the landing page, the docs and changelog posts. An element
+// with a `data-board` attribute gets the preset of that name.
 
 import { h, render, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -31,6 +31,17 @@ const opening = [
   [0, 0, 0, 0, 0, -1, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 0, 0],
 ];
+
+// A few stones in the lower right corner of a 19x19 board
+const corner = {
+  "15,15": 1,
+  "13,16": 1,
+  "16,12": 1,
+  "16,16": -1,
+  "15,16": -1,
+  "14,17": -1,
+  "11,15": -1,
+};
 
 const filled = (width, height, value) =>
   [...Array(height)].map((_, y) =>
@@ -145,6 +156,11 @@ const presets = {
     props: { showCoordinates: true, rangeX: [8, 18], rangeY: [12, 18] },
   },
 
+  boundary: {
+    signMap: filled(19, 19, (x, y) => corner[`${x},${y}`] ?? 0),
+    props: { class: "boundary", rangeX: [9, 18], rangeY: [11, 18] },
+  },
+
   theme: {
     signMap: sample.signMap,
     props: { class: "theme-slate", rangeX: [8, 18], rangeY: [9, 18] },
@@ -175,10 +191,9 @@ function Figure({ preset, element }) {
 
   let size = Math.min(width, preset.size ?? 360);
 
+  let text = element.dataset.caption ?? preset.caption;
   let caption =
-    element.tagName === "FIGURE" &&
-    preset.caption &&
-    h("figcaption", null, preset.caption);
+    element.tagName === "FIGURE" && text && h("figcaption", null, text);
 
   return h(
     Fragment,
@@ -213,8 +228,24 @@ function Figure({ preset, element }) {
 }
 
 for (let element of document.querySelectorAll("[data-board]")) {
-  let preset = presets[element.dataset.board];
+  // A board can also be described in place, as JSON in a script element.
+  let inline = element.querySelector("script[type='application/json']");
+  let preset =
+    inline != null
+      ? JSON.parse(inline.textContent)
+      : presets[element.dataset.board];
+
+  inline?.remove();
 
   if (preset == null) element.hidden = true;
   else render(h(Figure, { preset, element }), element);
+}
+
+// Before and after images under a slider
+for (let input of document.querySelectorAll(".compare input")) {
+  let update = () =>
+    input.parentElement.style.setProperty("--position", `${input.value}%`);
+
+  input.addEventListener("input", update);
+  update();
 }

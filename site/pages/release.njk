@@ -1,18 +1,18 @@
 ---
 layout: base.njk
-section: releases
+section: changelog
 pagination:
-  data: releases
+  data: plainReleases
   size: 1
   alias: release
-permalink: "/releases/{{ release.tag }}/"
+permalink: "/changelog/{{ release.tag }}/"
 eleventyComputed:
   title: "{{ release.title }}"
-  canonical: "releases/{{ release.tag }}/"
+  canonical: "changelog/{{ release.tag }}/"
 ---
 <div class="sheet">
   <article class="prose release">
-    <p class="crumb"><a href="/releases/">Releases</a></p>
+    <p class="crumb"><a href="/changelog/">Changelog</a></p>
     <h1>{{ release.title }}</h1>
     <p class="meta">
       <time datetime="{{ release.date }}">{{ release.date | date }}</time>
@@ -21,12 +21,6 @@ eleventyComputed:
 
     {{ release.html | safe }}
 
-    <ul class="release-links">
-      {%- if release.version in docs.ids %}
-      <li><a href="/docs/{{ release.version }}/">Documentation for {{ release.version }}</a></li>
-      {%- endif %}
-      <li><a href="{{ release.url }}">This release on GitHub</a></li>
-      <li><a href="{{ site.npmUrl }}/v/{{ release.version }}">This release on npm</a></li>
-    </ul>
+    {% include "release-links.njk" %}
   </article>
 </div>

@@ -94,20 +94,27 @@ function propAnchors(md) {
   });
 }
 
+const anchors = {
+  slugify: slug,
+  level: [2, 3, 4],
+  tabIndex: false,
+  permalink: anchor.permalink.linkInsideHeader({
+    symbol: "#",
+    placement: "after",
+    class: "anchor",
+    ariaHidden: true,
+  }),
+};
+
 const docs = new MarkdownIt({ html: true, linkify: true, highlight })
-  .use(anchor, {
-    slugify: slug,
-    level: [2, 3, 4],
-    tabIndex: false,
-    permalink: anchor.permalink.linkInsideHeader({
-      symbol: "#",
-      placement: "after",
-      class: "anchor",
-      ariaHidden: true,
-    }),
-  })
+  .use(anchor, anchors)
   .use(boards)
   .use(propAnchors);
+
+// Changelog posts are Markdown files rendered by Eleventy with this.
+export const posts = new MarkdownIt({ html: true, linkify: true, highlight })
+  .use(anchor, anchors)
+  .use(boards);
 
 // Release notes include pull request titles written by contributors, so raw
 // HTML stays off.

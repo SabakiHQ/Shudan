@@ -696,9 +696,118 @@ code {
   font-weight: 700;
 }
 
+.boundary .shudan-gridline.shudan-boundary {
+  stroke: var(--shudan-board-foreground-color);
+  stroke-width: 1px;
+}
+
 /**
- * Releases
+ * Changelog
  */
+
+.post img {
+  max-width: 100%;
+  height: auto;
+}
+
+.post figure {
+  margin: 1.5em 0;
+}
+
+.post figcaption {
+  margin-top: 0.7em;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.post table {
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+.post th,
+.post td {
+  padding: 0.35em 1.2em 0.35em 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.post td + td,
+.post th + th {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.compare-frame {
+  --position: 50%;
+
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+}
+
+.compare-frame > * {
+  grid-area: 1 / 1;
+}
+
+.compare-frame img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* The clipped image paints above siblings that aren't positioned. */
+.compare-label,
+.compare-frame input,
+.compare-frame::after {
+  position: relative;
+}
+
+.compare-before {
+  clip-path: inset(0 calc(100% - var(--position)) 0 0);
+}
+
+.compare-frame::after {
+  content: "";
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: 2px;
+  margin-left: calc(var(--position) - 1px);
+  background: white;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.compare-label {
+  align-self: start;
+  justify-self: start;
+  margin: 0.6em;
+  padding: 0 0.6em;
+  background: rgba(17, 17, 17, 0.75);
+  color: white;
+  font-size: 0.75em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.compare-label + .compare-label {
+  justify-self: end;
+}
+
+.compare-frame input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.compare-frame:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
 
 .release h2 a {
   text-decoration: none;
