@@ -22,7 +22,10 @@ A highly customizable, low-level Preact Goban component.
 
 ## Documentation
 
-See [documentation](./docs/README.md).
+See the [documentation](https://sabakihq.github.io/Shudan/docs/), which is kept
+for every release, or try Shudan in the
+[playground](https://sabakihq.github.io/Shudan/playground/). The source of the
+documentation is [docs/README.md](./docs/README.md).
 
 ## Build Demo
 
@@ -47,4 +50,6 @@ You can use the `watch-demo` command for development:
 $ npm run watch-demo
 ```
 
-Open `demo/index.html` in your browser to run the demo.
+Open `demo/index.html` in your browser to run the demo. The demo is also the
+playground on the website; see [site/README.md](./site/README.md) to build the
+website.
