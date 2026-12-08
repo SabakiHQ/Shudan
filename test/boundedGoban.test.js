@@ -52,6 +52,35 @@ describe("BoundedGoban: sizing (modelled layout)", () => {
     expect(fontSize(c)).toBe("97px");
   });
 
+  it("finds the largest size when most of a small board doesn't scale", () => {
+    // One measurement can't tell the two parts apart: scaling the 50px board
+    // at vertex size 1 up to 95px predicts floor(95 / 50) = 1, but 5 fits.
+    setBoardModel({ fixed: 40 });
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 95,
+      maxHeight: 95,
+    });
+
+    expect(fontSize(c)).toBe("5px");
+    expect(visibility(c)).toBe("visible");
+  });
+
+  it("stays at the size it has when the next one up overflows", () => {
+    setBoardModel({ fixed: 40 });
+    const onResized = vi.fn();
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 55,
+      maxHeight: 55,
+      onResized,
+    });
+
+    expect(fontSize(c)).toBe("1px");
+    expect(visibility(c)).toBe("visible");
+    expect(onResized).not.toHaveBeenCalled();
+  });
+
   it("never shrinks below a vertex size of 1", () => {
     const c = renderBounded({
       signMap: board(9, 9),
@@ -111,6 +140,34 @@ describe("BoundedGoban: sizing (modelled layout)", () => {
 
     rerender(h(BoundedGoban, props(300)));
     expect(onResized).toHaveBeenCalledTimes(2);
+  });
+});
+
+// A flex or grid container stretches its items, and a stretched board element
+// measures as the container, not as the board. An explicit size prevents that
+// without touching how the container aligns the element.
+describe("BoundedGoban: in a container that stretches its items", () => {
+  it("gives the board element an explicit size", () => {
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 200,
+      maxHeight: 200,
+    });
+
+    expect(goban(c).style.width).toBe("max-content");
+    expect(goban(c).style.height).toBe("max-content");
+  });
+
+  it("leaves a size given in the style prop alone", () => {
+    const c = renderBounded({
+      signMap: board(9, 9),
+      maxWidth: 200,
+      maxHeight: 200,
+      style: { width: "50%" },
+    });
+
+    expect(goban(c).style.width).toBe("50%");
+    expect(goban(c).style.height).toBe("max-content");
   });
 });
 

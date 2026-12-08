@@ -27,6 +27,11 @@ for every release, or try Shudan in the
 [playground](https://sabakihq.github.io/Shudan/playground/). The source of the
 documentation is [docs/README.md](./docs/README.md).
 
+## Tests
+
+`npm test` runs the unit tests. `npm run test-layout` runs the tests that need
+real layout; they run in Chrome, which has to be installed.
+
 ## Build Demo
 
 Make sure you have Node.js 22 or later and npm installed. First, clone this

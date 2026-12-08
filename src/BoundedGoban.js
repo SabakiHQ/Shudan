@@ -120,10 +120,16 @@ export default class BoundedGoban extends Component {
     if (fits) round.fit = Math.max(round.fit, size);
     else round.over = Math.min(round.over, size);
 
-    let target = Math.min(
-      Math.max(this.predict(maxWidth, maxHeight), 1),
-      maxVertexSize,
-    );
+    let predicted = this.predict(maxWidth, maxHeight);
+
+    // One measurement can't tell the part of the board that scales from the
+    // part that doesn't, so it predicts too small a size when the board fits:
+    // try the next size up before settling.
+    if (fits && this.samples.length < 2 && Number.isFinite(predicted)) {
+      predicted = Math.max(predicted, size + 1);
+    }
+
+    let target = Math.min(Math.max(predicted, 1), maxVertexSize);
     if (!Number.isFinite(target)) target = size;
 
     // Grow toward the prediction but never to a size seen to overflow; shrink
@@ -157,8 +163,12 @@ export default class BoundedGoban extends Component {
 
       innerProps: { ...innerProps, ref: this.handleRef },
 
+      // An explicit size keeps a flex or grid container from stretching the
+      // element, which would then be measured instead of the board.
       style: {
         visibility: this.state.visibility,
+        width: "max-content",
+        height: "max-content",
         ...style,
       },
 
