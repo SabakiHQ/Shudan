@@ -12,6 +12,12 @@ elsewhere:
 - **Changelog** lists the repository's GitHub Releases, fetched when the site is
   built. A release can have a post written for it, see below.
 
+Pages about a release also run the live boards of that release. For every
+release whose tag has `site/js/site.js`, the build bundles Shudan, its
+stylesheet and the boards' presets from that tag, and the release's docs and
+post load that bundle. "next", drafts, the landing page and the playground use
+the working tree.
+
 ## Changelog posts
 
 A post is a Markdown file at `pages/changelog/<tag>/index.md`, with its images

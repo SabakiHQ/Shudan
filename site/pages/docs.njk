@@ -1,7 +1,6 @@
 ---
 layout: base.njk
 section: docs
-boards: true
 pagination:
   data: docs.pages
   size: 1
@@ -9,6 +8,8 @@ pagination:
 permalink: "{{ doc.url }}"
 eleventyComputed:
   title: "Documentation{% if not doc.isLatest %} ({{ doc.label }}){% endif %}"
+  boards: "{% if doc.isNext %}yes{% endif %}"
+  boardVersion: "{% if doc.frozen %}{{ doc.id }}{% endif %}"
   canonical: "{% if doc.isLatest %}docs/{% endif %}"
 ---
 <div class="sheet docs">

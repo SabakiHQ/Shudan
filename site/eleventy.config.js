@@ -4,6 +4,7 @@ import { EleventyHtmlBasePlugin } from "@11ty/eleventy";
 import * as esbuild from "esbuild";
 import { releaseTags } from "./lib/git.js";
 import { posts } from "./lib/markdown.js";
+import { buildFrozenBoards } from "./lib/versions.js";
 
 const fonts = "node_modules/@fontsource-variable/open-sans/files";
 
@@ -27,9 +28,10 @@ export default function (eleventyConfig) {
       "assets/fonts/open-sans-italic.woff2",
   });
 
-  // The playground is the repository's demo; the site only wraps it.
-  eleventyConfig.on("eleventy.before", () =>
-    esbuild.build({
+  // The playground is the repository's demo; the site only wraps it. Pages
+  // about a release get the boards as they were at that release.
+  eleventyConfig.on("eleventy.before", async () => {
+    await esbuild.build({
       entryPoints: { site: "js/site.js", playground: "../demo/main.js" },
       outdir: "_site/assets/js",
       bundle: true,
@@ -37,8 +39,10 @@ export default function (eleventyConfig) {
       format: "iife",
       target: "es2020",
       logLevel: "warning",
-    }),
-  );
+    });
+
+    await buildFrozenBoards("_site");
+  });
 
   for (let dir of ["js", "lib", "../demo", "../src", "../css", "../docs"]) {
     eleventyConfig.addWatchTarget(dir);

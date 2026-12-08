@@ -2,3 +2,4 @@ node_modules/
 demo/bundle.js
 demo/*.LICENSE.txt
 site/_site/
+site/.cache/

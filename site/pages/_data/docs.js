@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { compare, git, releaseTags, root } from "../../lib/git.js";
 import { renderDocs } from "../../lib/markdown.js";
+import { isFrozen } from "../../lib/versions.js";
 
 // Each release's docs are rendered from docs/README.md at its tag, so no
 // copies are kept. Releases before this one aren't listed.
@@ -15,6 +16,7 @@ export default function () {
       label: version,
       tag,
       date: git("log", "-1", "--format=%cs", tag),
+      frozen: isFrozen(version),
       source: `https://github.com/SabakiHQ/Shudan/blob/${tag}/docs/README.md`,
       ...renderDocs(git("show", `${tag}:docs/README.md`)),
     }));
