@@ -15,8 +15,6 @@
 .pg-stage {
   display: flex;
   justify-content: center;
-  /* Stretching the board would throw off BoundedGoban's measurements */
-  align-items: flex-start;
   min-height: 200px;
 }
 

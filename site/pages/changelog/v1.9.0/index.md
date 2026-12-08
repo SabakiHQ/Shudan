@@ -79,8 +79,10 @@ board may fill:
 
 {% compare "bounded-before.webp", "bounded-after.webp", "A 19x19 BoundedGoban with a maxWidth and maxHeight of 300.", 324 %}
 
-It also no longer stays hidden when it is mounted inside `display: none`, and
-`maxVertexSize` no longer stops it from shrinking.
+It also keeps its own size inside a flex or grid container, which used to
+stretch it and leave the board at a vertex size of 1. It no longer stays hidden
+when it is mounted inside `display: none`, and `maxVertexSize` no longer stops
+it from shrinking.
 
 ## Boundary grid lines
 
