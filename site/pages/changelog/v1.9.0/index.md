@@ -113,9 +113,9 @@ On a partial board, a theme can use it to tell the real edges from the cut ones:
   over popovers of the page around it.
 - A `label` marker without a string label no longer crashes the board.
 - The docs for `paintMap` had black and white swapped.
-- The package is 20 files and 213 kB packed, down from 33 files and 769 kB. It
-  ships `src`, `css` and `docs`, and no longer the screenshot, the tests and the
-  demo.
+- The package is 20 files and 215 kB packed, down from 27 files and 763 kB in
+  1.8.0. It ships `src`, `css` and `docs`, and no longer the screenshot, the
+  demo and the repository's workflow files.
 
 ## Upgrading
 
