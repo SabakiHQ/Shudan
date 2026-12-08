@@ -8,7 +8,7 @@ pagination:
 permalink: "{{ doc.url }}"
 eleventyComputed:
   title: "Documentation{% if not doc.isLatest %} ({{ doc.label }}){% endif %}"
-  boards: "{% if doc.isNext %}yes{% endif %}"
+  boards: "{% if doc.isNext or doc.frozen %}yes{% endif %}"
   boardVersion: "{% if doc.frozen %}{{ doc.id }}{% endif %}"
   canonical: "{% if doc.isLatest %}docs/{% endif %}"
 ---

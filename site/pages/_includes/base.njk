@@ -11,13 +11,12 @@
     <link rel="icon" type="image/png" href="/assets/img/logo.png" />
     <link rel="preload" href="/assets/fonts/open-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/site.css" />
-    {%- if boardVersion %}
-    <link rel="stylesheet" href="/assets/versions/{{ boardVersion }}/shudan/goban.css" />
-    {%- elif boards or playground %}
-    <link rel="stylesheet" href="/assets/shudan/goban.css" />
+    {%- set assets = "/assets/versions/" + boardVersion if boardVersion else "/assets" %}
+    {%- if boards or playground %}
+    <link rel="stylesheet" href="{{ assets }}/shudan/goban.css" />
     {%- endif %}
     {%- if playground %}
-    <link rel="stylesheet" href="/assets/playground.css" />
+    <link rel="stylesheet" href="{{ assets }}/playground.css" />
     {%- endif %}
   </head>
   <body>
@@ -50,13 +49,11 @@
       </ul>
     </footer>
 
-    {%- if boardVersion %}
-    <script src="/assets/versions/{{ boardVersion }}/site.js" defer></script>
-    {%- elif boards %}
-    <script src="/assets/js/site.js" defer></script>
+    {%- if boards %}
+    <script src="{{ assets }}/js/site.js" defer></script>
     {%- endif %}
     {%- if playground %}
-    <script src="/assets/js/playground.js" defer></script>
+    <script src="{{ assets }}/js/playground.js" defer></script>
     {%- endif %}
   </body>
 </html>

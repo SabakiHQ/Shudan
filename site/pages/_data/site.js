@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { git, releaseTags, root } from "../../lib/git.js";
+import { stableVersion } from "../../lib/versions.js";
 
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
@@ -15,4 +16,5 @@ export default {
   sabakiUrl: "https://sabaki.yichuanshen.de/",
   commit: git("rev-parse", "--short", "HEAD"),
   tags: releaseTags().map(({ tag }) => tag),
+  stable: stableVersion(),
 };

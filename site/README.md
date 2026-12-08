@@ -14,9 +14,12 @@ elsewhere:
 
 Pages about a release also run the live boards of that release. For every
 release whose tag has `site/js/site.js`, the build bundles Shudan, its
-stylesheet and the boards' presets from that tag, and the release's docs and
-post load that bundle. "next", drafts, the landing page and the playground use
-the working tree.
+stylesheet, the demo and the boards' presets from that tag, and the release's
+docs and post load that bundle. The landing page and the playground use the
+bundle of the latest release, so they show what npm installs; master's
+playground is at `/playground/next/`. "next" docs and drafts use the working
+tree, and so does everything until a release has been tagged with the site in
+it.
 
 ## Changelog posts
 
