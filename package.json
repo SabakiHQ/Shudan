@@ -33,7 +33,7 @@
   "bugs": {
     "url": "https://github.com/SabakiHQ/Shudan/issues"
   },
-  "homepage": "https://github.com/SabakiHQ/Shudan",
+  "homepage": "https://sabakihq.github.io/Shudan/",
   "peerDependencies": {
     "preact": "10.x || 11.x"
   },

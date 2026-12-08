@@ -1,0 +1,7 @@
+<ul class="release-links">
+  {%- if release.version in docs.ids %}
+  <li><a href="/docs/{{ release.version }}/">Documentation for {{ release.version }}</a></li>
+  {%- endif %}
+  <li><a href="{{ release.url }}">This release on GitHub</a></li>
+  <li><a href="{{ site.npmUrl }}/v/{{ release.version }}">This release on npm</a></li>
+</ul>

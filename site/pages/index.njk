@@ -1,0 +1,119 @@
+---
+layout: base.njk
+boards: true
+home: true
+eleventyComputed:
+  boardVersion: "{{ site.stable }}"
+---
+<section class="hero">
+  <h1><img src="/assets/img/logo.png" alt="" width="50" height="50" /> Shudan</h1>
+  <p class="tagline">The Go board behind Sabaki, as a component for your own app.</p>
+
+  <div class="hero-board">
+    <div class="board" data-board="hero"></div>
+  </div>
+
+  <p class="buttons">
+    <a class="button" href="/docs/">Documentation</a>
+    <a class="button" href="/playground/">Playground</a>
+  </p>
+</section>
+
+<section class="band band-cream">
+  <div class="inner">
+    <div class="band-text">
+      <h2>Introduction</h2>
+      <p>
+        Shudan is the Goban component that powers
+        <a href="{{ site.sabakiUrl }}">Sabaki</a>. It is a low-level,
+        highly customizable <a href="https://preactjs.com/">Preact</a>
+        component that also works with React. It draws the board and reports
+        what the user does; the rules of the game stay in your hands. It is
+        free and open source under the MIT license.
+      </p>
+      <pre class="install"><code>npm install @sabaki/shudan</code></pre>
+      <p>The board above is live: hover over it and click to play a stone.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-olive">
+  <div class="inner">
+    <div class="band-text">
+      <h2>Markers, lines and arrows</h2>
+      <p>
+        Mark vertices with circles, crosses, triangles, squares, points and
+        labels, on stones or on empty points. Draw lines and arrows between
+        any two vertices to explain a sequence.
+      </p>
+      <p><a href="/docs/#markermap">Read about markers</a></p>
+    </div>
+    <div class="band-board"><div class="board" data-board="lines"></div></div>
+  </div>
+</section>
+
+<section class="band band-yellow">
+  <div class="inner">
+    <div class="band-text">
+      <h2>Heat and paint maps</h2>
+      <p>
+        Shade territory with a paint map, or show what an engine thinks with a
+        heat map and ghost stones for good, interesting, doubtful and bad
+        moves.
+      </p>
+      <p><a href="/docs/#paintmap">Read about maps</a></p>
+    </div>
+    <div class="band-board"><div class="board" data-board="paint-map"></div></div>
+  </div>
+</section>
+
+<section class="band band-dark">
+  <div class="inner">
+    <div class="band-text">
+      <h2>Preview stones</h2>
+      <p>
+        Show where the next stone would land. The preview follows your stone
+        images, so it matches any theme. Hover over the board to see it.
+      </p>
+      <p><a href="/docs/#previewstone">Read about preview stones</a></p>
+    </div>
+    <div class="band-board"><div class="board" data-board="preview-stone"></div></div>
+  </div>
+</section>
+
+<section class="band band-wood">
+  <div class="inner">
+    <div class="band-text">
+      <h2>Fuzzy stone placement</h2>
+      <p>
+        Stones sit slightly off the grid and nudge their neighbors as they
+        land, like on a real goban. Click the board to try it.
+      </p>
+      <p><a href="/docs/#fuzzystoneplacement">Read about stone placement</a></p>
+    </div>
+    <div class="band-board"><div class="board" data-board="fuzzy"></div></div>
+  </div>
+</section>
+
+<section class="band band-black">
+  <div class="inner">
+    <div class="band-text">
+      <h2>Themes and partial boards</h2>
+      <p>
+        Change colors with CSS custom properties, swap the board and stone
+        images, or show only part of the board for problems and diagrams. The
+        component resizes to whatever space you give it.
+      </p>
+      <p><a href="/docs/#styling">Read about styling</a></p>
+    </div>
+    <div class="band-board"><div class="board" data-board="theme"></div></div>
+  </div>
+</section>
+
+<section class="closing">
+  <p class="buttons">
+    <a class="button" href="/docs/">Documentation</a>
+    <a class="button" href="/playground/">Playground</a>
+    <a class="button" href="{{ site.repoUrl }}">Repository</a>
+  </p>
+</section>

@@ -1,0 +1,26 @@
+---
+layout: base.njk
+section: changelog
+pagination:
+  data: plainReleases
+  size: 1
+  alias: release
+permalink: "/changelog/{{ release.tag }}/"
+eleventyComputed:
+  title: "{{ release.title }}"
+  canonical: "changelog/{{ release.tag }}/"
+---
+<div class="sheet">
+  <article class="prose release">
+    <p class="crumb"><a href="/changelog/">Changelog</a></p>
+    <h1>{{ release.title }}</h1>
+    <p class="meta">
+      <time datetime="{{ release.date }}">{{ release.date | date }}</time>
+      {%- if release.prerelease %} (prerelease){% endif %}
+    </p>
+
+    {{ release.html | safe }}
+
+    {% include "release-links.njk" %}
+  </article>
+</div>

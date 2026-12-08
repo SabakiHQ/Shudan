@@ -1,0 +1,37 @@
+---
+layout: base.njk
+title: Changelog
+section: changelog
+canonical: "changelog/"
+description: What changed in each release of Shudan.
+---
+<div class="sheet">
+  <div class="prose">
+    <h1>Changelog</h1>
+    <p class="lede">
+      What changed in each release of Shudan. Install any of them with
+      <code>npm install @sabaki/shudan@version</code>.
+    </p>
+
+    {%- for entry in collections.post | changelog(releases) %}
+    <article class="release" id="{{ entry.tag }}">
+      <h2><a href="{{ entry.url }}">{{ entry.title }}</a></h2>
+      <p class="meta">
+        {%- if entry.date %}
+        <time datetime="{{ entry.date }}">{{ entry.date | date }}</time>
+        {%- endif %}
+        {%- if entry.draft %} Draft: {{ entry.tag }} is not released yet.{% endif %}
+        {%- if entry.prerelease %} (prerelease){% endif %}
+      </p>
+      {%- if entry.post %}
+      <p>{{ entry.summary }}</p>
+      <p><a href="{{ entry.url }}">Read the release notes</a></p>
+      {%- else %}
+      {{ entry.html | safe }}
+      {%- endif %}
+    </article>
+    {%- else %}
+    <p>The release notes could not be loaded for this build.</p>
+    {%- endfor %}
+  </div>
+</div>

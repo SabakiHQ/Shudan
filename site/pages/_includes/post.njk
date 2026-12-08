@@ -1,0 +1,32 @@
+---
+layout: base.njk
+section: changelog
+---
+{%- set notes = releases | forTag(release) %}
+<div class="sheet">
+  <article class="prose post">
+    <p class="crumb"><a href="/changelog/">Changelog</a></p>
+    {%- if release and release not in site.tags %}
+    <p class="notice">
+      Draft: {{ release }} is not released yet. This page is only shown by
+      the development server until the tag exists.
+    </p>
+    {%- endif %}
+    <h1>{{ title }}</h1>
+    {%- if notes %}
+    <p class="meta"><time datetime="{{ notes.date }}">{{ notes.date | date }}</time></p>
+    {%- elif date %}
+    <p class="meta"><time datetime="{{ date.toISOString().slice(0, 10) }}">{{ date.toISOString().slice(0, 10) | date }}</time></p>
+    {%- endif %}
+
+    {{ content | safe }}
+
+    {%- if notes %}
+    <h2 id="all-changes">All changes</h2>
+    {{ notes.html | safe }}
+
+    {% set release = notes %}
+    {% include "release-links.njk" %}
+    {%- endif %}
+  </article>
+</div>
