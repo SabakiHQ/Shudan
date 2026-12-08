@@ -477,7 +477,12 @@ vertex. It will be called with two arguments:
 ### `BoundedGoban` Component
 
 Supports all props of `Goban`, but instead of `vertexSize`, you have to specify
-`maxWidth` and `maxHeight` to control the size of the board.
+`maxWidth` and `maxHeight` to control the size of the board. The board is the
+largest one that fits within them.
+
+The element always has the size of the board: `BoundedGoban` gives it a `width`
+and `height` of `max-content`, so a flex or grid container doesn't stretch it,
+and still aligns it.
 
 #### Board Props
 
