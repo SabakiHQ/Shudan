@@ -9,10 +9,12 @@ const absoluteStyle = (zIndex) => ({
   zIndex,
 });
 
+// A font taller than the line height overflows the box without being cut off,
+// so the height is compared with the box's limit instead.
 const isClipped = (element) =>
   element != null &&
   (element.scrollWidth > element.clientWidth ||
-    element.scrollHeight > element.clientHeight);
+    element.scrollHeight > parseFloat(getComputedStyle(element).maxHeight));
 
 function updateTooltip(vertex, marker, hovered) {
   let { type, label, tooltip } = marker ?? {};
