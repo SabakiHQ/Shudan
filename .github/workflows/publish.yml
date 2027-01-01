@@ -1,9 +1,14 @@
 name: Publish
 
-# Release flow: `npm version <patch|minor|major>` then `git push --follow-tags`.
-# Pushing the resulting `vX.Y.Z` tag triggers this workflow, which publishes that
-# version to npm via trusted publishing (OIDC, no token) and cuts a matching
-# GitHub Release.
+# Release flow:
+#
+#   1. Save the release notes as a draft release for the new version:
+#      `gh release create vX.Y.Z --draft --notes-file <file>`
+#   2. `npm version <patch|minor|major>`, then `git push --follow-tags`.
+#
+# Pushing the `vX.Y.Z` tag triggers this workflow, which publishes that version
+# to npm via trusted publishing (OIDC, no token) and then the draft. It stops
+# before npm if there is no draft; save one and re-run the failed job.
 #
 # A prerelease tag (e.g. v1.7.2-rc.0) publishes under the `next` dist-tag instead
 # of `latest`, and its GitHub Release is marked as a prerelease.
@@ -14,7 +19,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: write # publish creates a GitHub Release
+  contents: write # reading and publishing the draft release
   id-token: write # npm trusted publishing
 
 jobs:
@@ -33,6 +38,17 @@ jobs:
           pkg="v$(node -p "require('./package.json').version")"
           if [ "$pkg" != "$GITHUB_REF_NAME" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match package.json ($pkg)"
+            exit 1
+          fi
+
+      - name: Check that a draft release has the notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ready=$(gh release view "$GITHUB_REF_NAME" --json isDraft,body \
+            --jq '.isDraft and (.body | test("\\S"))') || true
+          if [ "$ready" != true ]; then
+            echo "::error::no draft release with notes for $GITHUB_REF_NAME"
             exit 1
           fi
 
@@ -58,6 +74,6 @@ jobs:
         run: |
           # Shudan's release-title convention is the brand name: "Shudan vX.Y.Z".
           case "$GITHUB_REF_NAME" in
-            *-*) gh release create "$GITHUB_REF_NAME" --title "Shudan $GITHUB_REF_NAME" --generate-notes --prerelease ;;
-            *)   gh release create "$GITHUB_REF_NAME" --title "Shudan $GITHUB_REF_NAME" --generate-notes ;;
+            *-*) gh release edit "$GITHUB_REF_NAME" --title "Shudan $GITHUB_REF_NAME" --draft=false --prerelease ;;
+            *)   gh release edit "$GITHUB_REF_NAME" --title "Shudan $GITHUB_REF_NAME" --draft=false ;;
           esac
